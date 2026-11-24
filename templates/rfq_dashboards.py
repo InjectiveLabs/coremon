@@ -1,18 +1,41 @@
 #!/usr/bin/env python3
 """Generates RFQ / WASM error Grafana panels for coremon.
 
-Outputs (next to this script):
+Outputs (next to this script, --network testnet adds ".testnet" before ".gen.json"):
   - coremon_rfq.gen.json:        standalone "Coremon: RFQ & WASM Errors" dashboard
   - coremon_rfq_row.gen.json:    RFQ latency row panels for the main "Coremon: Mainnet" dashboard
 
 Error series names ("<codespace>:<code>") are mapped using errors.json, RFQ reasons using RFQ_ERRORS.
 """
 
+import argparse
 import json
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DS = {"type": "influxdb", "uid": "febedkgp47y0wa"}
+# Keep in sync with networks in generate.go
+NETWORKS = {
+    "mainnet": {
+        "ds_uid": "febedkgp47y0wa",
+        "chain_id": "injective-1",
+        "suffix": "",
+        "rfq_uid": "coremon-rfq-errors",
+        "rfq_title": "Coremon: RFQ & WASM Errors",
+        "main_title": "Coremon: Mainnet",
+        "main_url": "/d/bdzlj2m9m3a4ga/coremon3a-mainnet",
+    },
+    "testnet": {
+        "ds_uid": "coremon-testnet-influxdb",
+        "chain_id": "injective-888",
+        "suffix": ".testnet",
+        "rfq_uid": "coremon-testnet-rfq-errors",
+        "rfq_title": "Coremon: Testnet RFQ & WASM Errors",
+        "main_title": "Coremon: Testnet",
+        "main_url": "/d/coremon-testnet/coremon3a-testnet",
+    },
+}
+NET = NETWORKS["mainnet"]
+DS = {"type": "influxdb", "uid": NET["ds_uid"]}
 CHAIN = '"chain_id" =~ /^$ChainID$/'
 
 OFFICIAL = "\"official\" = 'true'"
@@ -596,8 +619,8 @@ def rfq_dashboard(error_names, templating):
     ]
 
     return {
-        "uid": "coremon-rfq-errors",
-        "title": "Coremon: RFQ & WASM Errors",
+        "uid": NET["rfq_uid"],
+        "title": NET["rfq_title"],
         "tags": ["coremon", "rfq", "wasm"],
         "timezone": "utc",
         "editable": True,
@@ -606,13 +629,19 @@ def rfq_dashboard(error_names, templating):
         "time": {"from": "now-24h", "to": "now"},
         "schemaVersion": 41,
         "templating": {"list": templating},
-        "links": [{"title": "Coremon: Mainnet", "type": "link", "url": "/d/bdzlj2m9m3a4ga/coremon3a-mainnet",
+        "links": [{"title": NET["main_title"], "type": "link", "url": NET["main_url"],
                    "icon": "dashboard", "targetBlank": False}],
         "panels": layout(items),
     }
 
 
 def main():
+    global NET, DS
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--network", choices=sorted(NETWORKS), default="mainnet")
+    NET = NETWORKS[parser.parse_args().network]
+    DS = {"type": "influxdb", "uid": NET["ds_uid"]}
+
     error_names = load_error_names()
 
     templating = [
@@ -623,16 +652,16 @@ def main():
         {"name": "ChainID", "type": "query", "datasource": DS,
          "definition": "show tag values from coremon_block_report with key=chain_id;",
          "query": {"query": "show tag values from coremon_block_report with key=chain_id;", "refId": "A"},
-         "current": {"text": "injective-1", "value": "injective-1"}, "includeAll": False, "refresh": 1},
+         "current": {"text": NET["chain_id"], "value": NET["chain_id"]}, "includeAll": False, "refresh": 1},
     ]
 
-    with open(os.path.join(HERE, "coremon_rfq.gen.json"), "w") as f:
+    with open(os.path.join(HERE, f"coremon_rfq{NET['suffix']}.gen.json"), "w") as f:
         json.dump(rfq_dashboard(error_names, templating), f, indent=2)
         f.write("\n")
 
     main = main_row_panels(error_names)
     row_items = [row("RFQ")] + main["latency"] + main["outcomes"]
-    with open(os.path.join(HERE, "coremon_rfq_row.gen.json"), "w") as f:
+    with open(os.path.join(HERE, f"coremon_rfq_row{NET['suffix']}.gen.json"), "w") as f:
         json.dump(layout(row_items), f, indent=2)
         f.write("\n")
 

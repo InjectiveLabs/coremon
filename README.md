@@ -90,3 +90,4 @@ COREMON_RFQ_ONLY=true COREMON_STOP_HEIGHT=168980334 coremon process --reverse <h
 
 * `templates/errors.json`: `<codespace>:<code>` error names used by dashboards. Refresh from injective-core (`make gen-error-docs`) and regenerate with `go generate ./templates`.
 * `templates/rfq_dashboards.py`: generates `coremon_rfq.gen.json` (RFQ & WASM errors dashboard) and `coremon_rfq_row.gen.json` (RFQ latency row of the main dashboard).
+* `templates/generate.go -network testnet` (after `rfq_dashboards.py --network testnet`): generates `coremon_full.testnet.gen.json`, the "Coremon: Testnet" dashboard with the RFQ row included, bonded testnet validators only, datasource `coremon-testnet-influxdb` (InfluxDB `coremon_testnet`).

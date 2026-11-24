@@ -1,6 +1,8 @@
 package main
 
 //go:generate go run generate.go
+//go:generate python3 rfq_dashboards.py --network testnet
+//go:generate go run generate.go -network testnet
 
 import (
 	"bytes"
@@ -9,6 +11,7 @@ import (
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
+	"flag"
 	"fmt"
 	"io"
 	"math"
@@ -23,10 +26,60 @@ import (
 	"time"
 )
 
-const (
-	publicBlockRPCURL     = "http://localhost:29657"
-	publicValidatorLCDURL = "http://localhost:15337"
-)
+// networkProfile holds network specific dashboard settings.
+type networkProfile struct {
+	ValidatorLCDURL string
+	RPCURL          string
+	DatasourceUID   string
+	Title           string
+	UID             string
+	ChainID         string
+
+	// BondedOnly with MinShares limit the validators to the active set (testnet has lots of stale ones).
+	BondedOnly bool
+	MinShares  float64
+
+	Dashboards []dashboardOutput
+}
+
+type dashboardOutput struct {
+	source string
+	output string
+	// rfqRow is a generated RFQ row (rfq_dashboards.py) to insert after the first row, optional.
+	rfqRow string
+}
+
+var networks = map[string]networkProfile{
+	"mainnet": {
+		ValidatorLCDURL: "http://localhost:15337",
+		RPCURL:          "https://sentry.tm.injective.network:443",
+		DatasourceUID:   "febedkgp47y0wa",
+		Title:           "Coremon: Mainnet",
+		UID:             "bdzlj2m9m3a4ga",
+		ChainID:         "injective-1",
+		Dashboards: []dashboardOutput{
+			{source: "coremon_full.json.tpl", output: "coremon_full.gen.json"},
+			{source: "coremon_public.json.tpl", output: "coremon_public.gen.json"},
+		},
+	},
+	"testnet": {
+		ValidatorLCDURL: "https://testnet.archival.lcd.injective.network",
+		RPCURL:          "https://testnet.archival.tm.injective.network",
+		DatasourceUID:   "coremon-testnet-influxdb",
+		Title:           "Coremon: Testnet",
+		UID:             "coremon-testnet",
+		ChainID:         "injective-888",
+		BondedOnly:      true,
+		MinShares:       1000,
+		Dashboards: []dashboardOutput{
+			{
+				source: "coremon_full.json.tpl",
+				output: "coremon_full.testnet.gen.json",
+				rfqRow: "coremon_rfq_row.testnet.gen.json",
+			},
+		},
+	},
+}
 
 type lcdValidatorsResponse struct {
 	Validators []lcdValidator `json:"validators"`
@@ -78,12 +131,25 @@ func (e errorTemplateData) DisplayName() string {
 }
 
 type dashboardTemplateData struct {
+	DatasourceUID  string
+	RPCURL         string
+	Title          string
+	UID            string
+	ChainID        string
 	Validators     []validatorTemplateData
 	ValidatorQuery string
 	Errors         []errorTemplateData
 }
 
 func main() {
+	networkName := flag.String("network", "mainnet", "network profile: mainnet | testnet")
+	flag.Parse()
+
+	network, ok := networks[*networkName]
+	if !ok {
+		fatalf("unknown network %q", *networkName)
+	}
+
 	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
 	defer cancel()
 
@@ -92,10 +158,11 @@ func main() {
 		fatalf("%v", err)
 	}
 
-	validators, err := fetchValidators(ctx)
+	validators, err := fetchValidators(ctx, network.ValidatorLCDURL)
 	if err != nil {
 		fatalf("fetch validators: %v", err)
 	}
+	validators = filterValidators(validators, network)
 	if len(validators) == 0 {
 		fatalf("fetch validators: empty validator set")
 	}
@@ -107,23 +174,29 @@ func main() {
 
 	templateData := buildValidatorTemplateData(validators)
 	dashboardData := dashboardTemplateData{
+		DatasourceUID:  network.DatasourceUID,
+		RPCURL:         network.RPCURL,
+		Title:          network.Title,
+		UID:            network.UID,
+		ChainID:        network.ChainID,
 		Validators:     templateData,
 		ValidatorQuery: validatorQuery(templateData),
 		Errors:         errorsData,
 	}
-	for _, dashboard := range []struct {
-		source string
-		output string
-	}{
-		{source: "coremon_full.json.tpl", output: "coremon_full.gen.json"},
-		{source: "coremon_public.json.tpl", output: "coremon_public.gen.json"},
-	} {
+	for _, dashboard := range network.Dashboards {
+		outputPath := filepath.Join(templatesDir, dashboard.output)
 		if err := renderDashboardTemplate(
 			filepath.Join(templatesDir, dashboard.source),
-			filepath.Join(templatesDir, dashboard.output),
+			outputPath,
 			dashboardData,
 		); err != nil {
 			fatalf("%s: %v", dashboard.source, err)
+		}
+
+		if dashboard.rfqRow != "" {
+			if err := insertRowAfterFirst(outputPath, filepath.Join(templatesDir, dashboard.rfqRow)); err != nil {
+				fatalf("%s: insert %s: %v", dashboard.output, dashboard.rfqRow, err)
+			}
 		}
 
 		fmt.Printf(
@@ -158,13 +231,13 @@ func fileExists(path string) bool {
 	return err == nil && !info.IsDir()
 }
 
-func fetchValidators(ctx context.Context) ([]validator, error) {
+func fetchValidators(ctx context.Context, lcdURL string) ([]validator, error) {
 	client := &http.Client{Timeout: 20 * time.Second}
 
 	var validators []validator
 	nextKey := ""
 	for {
-		endpoint, err := validatorsEndpoint(nextKey)
+		endpoint, err := validatorsEndpoint(lcdURL, nextKey)
 		if err != nil {
 			return nil, err
 		}
@@ -211,8 +284,8 @@ func fetchValidators(ctx context.Context) ([]validator, error) {
 	return validators, nil
 }
 
-func validatorsEndpoint(nextKey string) (string, error) {
-	endpoint, err := url.Parse(publicValidatorLCDURL + "/cosmos/staking/v1beta1/validators")
+func validatorsEndpoint(lcdURL, nextKey string) (string, error) {
+	endpoint, err := url.Parse(strings.TrimSuffix(lcdURL, "/") + "/cosmos/staking/v1beta1/validators")
 	if err != nil {
 		return "", err
 	}
@@ -250,6 +323,21 @@ func getJSON(ctx context.Context, client *http.Client, endpoint string, target a
 	}
 
 	return nil
+}
+
+func filterValidators(validators []validator, network networkProfile) []validator {
+	if !network.BondedOnly {
+		return validators
+	}
+
+	filtered := make([]validator, 0, len(validators))
+	for _, item := range validators {
+		if item.Status == "BOND_STATUS_BONDED" && item.Shares >= network.MinShares {
+			filtered = append(filtered, item)
+		}
+	}
+
+	return filtered
 }
 
 func pubKeyToAddress(base64PubKey string) (string, error) {
@@ -353,6 +441,119 @@ func renderDashboardTemplate(sourcePath, outputPath string, data dashboardTempla
 	}
 
 	return nil
+}
+
+// insertRowAfterFirst inserts row panels (row header + its panels, laid out from y=0) right before the
+// second row of the dashboard, shifting the panels below and assigning fresh panel ids.
+func insertRowAfterFirst(dashboardPath, rowPath string) error {
+	var dashboard map[string]any
+	if err := readJSONFile(dashboardPath, &dashboard); err != nil {
+		return err
+	}
+
+	var rowPanels []map[string]any
+	if err := readJSONFile(rowPath, &rowPanels); err != nil {
+		return err
+	}
+
+	panelsRaw, _ := dashboard["panels"].([]any)
+	panels := make([]map[string]any, 0, len(panelsRaw))
+	for _, item := range panelsRaw {
+		panel, ok := item.(map[string]any)
+		if !ok {
+			return fmt.Errorf("unexpected panel %T", item)
+		}
+		panels = append(panels, panel)
+	}
+
+	insertAt := -1
+	for idx, panel := range panels {
+		if idx > 0 && panel["type"] == "row" {
+			insertAt = idx
+			break
+		}
+	}
+	if insertAt < 0 {
+		return fmt.Errorf("no second row to insert before")
+	}
+
+	baseY := gridPosValue(panels[insertAt], "y")
+	maxID := 0.0
+	for _, panel := range panels {
+		maxID = math.Max(maxID, numberValue(panel["id"]))
+		if nested, ok := panel["panels"].([]any); ok {
+			for _, item := range nested {
+				if nestedPanel, ok := item.(map[string]any); ok {
+					maxID = math.Max(maxID, numberValue(nestedPanel["id"]))
+				}
+			}
+		}
+	}
+
+	rowHeight := 0.0
+	for idx, panel := range rowPanels {
+		gridPos, ok := panel["gridPos"].(map[string]any)
+		if !ok {
+			return fmt.Errorf("row panel %d without gridPos", idx)
+		}
+
+		rowHeight = math.Max(rowHeight, numberValue(gridPos["y"])+numberValue(gridPos["h"]))
+		gridPos["y"] = numberValue(gridPos["y"]) + baseY
+		panel["id"] = maxID + float64(idx) + 1
+	}
+
+	for _, panel := range panels[insertAt:] {
+		if gridPos, ok := panel["gridPos"].(map[string]any); ok {
+			gridPos["y"] = numberValue(gridPos["y"]) + rowHeight
+		}
+	}
+
+	merged := make([]any, 0, len(panels)+len(rowPanels))
+	for _, panel := range panels[:insertAt] {
+		merged = append(merged, panel)
+	}
+	for _, panel := range rowPanels {
+		merged = append(merged, panel)
+	}
+	for _, panel := range panels[insertAt:] {
+		merged = append(merged, panel)
+	}
+	dashboard["panels"] = merged
+
+	rendered, err := json.Marshal(dashboard)
+	if err != nil {
+		return err
+	}
+
+	formatted, err := formatJSON(rendered)
+	if err != nil {
+		return err
+	}
+
+	return os.WriteFile(dashboardPath, formatted, 0o644)
+}
+
+func readJSONFile(path string, target any) error {
+	source, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+
+	if err := json.Unmarshal(source, target); err != nil {
+		return fmt.Errorf("decode %s: %w", path, err)
+	}
+
+	return nil
+}
+
+func gridPosValue(panel map[string]any, key string) float64 {
+	gridPos, _ := panel["gridPos"].(map[string]any)
+	return numberValue(gridPos[key])
+}
+
+func numberValue(value any) float64 {
+	number, _ := value.(float64)
+	return number
 }
 
 func jsonTemplateValue(value any) (string, error) {

@@ -1,8 +1,11 @@
 package coremon
 
 import (
+	"strings"
+
 	"github.com/cosmos/cosmos-sdk/codec"
 	sdk "github.com/cosmos/cosmos-sdk/types"
+	txtypes "github.com/cosmos/cosmos-sdk/types/tx"
 	authTx "github.com/cosmos/cosmos-sdk/x/auth/tx"
 
 	ctypes "github.com/InjectiveLabs/sdk-go/chain/types"
@@ -45,5 +48,18 @@ func setAccountPrefixes(accountAddressPrefix string) {
 }
 
 func decodeABCITx(txbz []byte) (sdk.Tx, error) {
-	return authTx.DefaultTxDecoder(injectiveCdc)(txbz)
+	parsedTx, err := authTx.DefaultTxDecoder(injectiveCdc)(txbz)
+	if err == nil || !strings.Contains(err.Error(), "errUnknownField") {
+		return parsedTx, err
+	}
+
+	// The chain may run newer protos than sdk-go (e.g. a new field in a nested msg type),
+	// decode ignoring unknown fields instead of failing the whole block. TxRaw and Tx share
+	// the wire format, so the raw bytes unmarshal into Tx directly.
+	var protoTx txtypes.Tx
+	if err := injectiveCdc.Unmarshal(txbz, &protoTx); err != nil {
+		return nil, err
+	}
+
+	return authTx.WrapTx(&protoTx).GetTx(), nil
 }

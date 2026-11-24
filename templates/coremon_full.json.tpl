@@ -55,7 +55,7 @@
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "febedkgp47y0wa"
+        "uid": {{ json .DatasourceUID }}
       },
       "fieldConfig": {
         "defaults": {
@@ -141,7 +141,7 @@
           "alias": "Last",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -191,7 +191,7 @@
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "febedkgp47y0wa"
+        "uid": {{ json .DatasourceUID }}
       },
       "fieldConfig": {
         "defaults": {
@@ -309,7 +309,7 @@
           "alias": "blocktime_pct99.95",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -359,7 +359,7 @@
           "alias": "blocktime_median",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -409,7 +409,7 @@
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "febedkgp47y0wa"
+        "uid": {{ json .DatasourceUID }}
       },
       "fieldConfig": {
         "defaults": {
@@ -499,7 +499,7 @@
           "alias": "$tag_msg_name",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -555,7 +555,7 @@
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "febedkgp47y0wa"
+        "uid": {{ json .DatasourceUID }}
       },
       "fieldConfig": {
         "defaults": {
@@ -639,7 +639,7 @@
           "alias": "txn_bytes_max",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -686,7 +686,7 @@
           "alias": "txn_bytes_pct95",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -736,7 +736,7 @@
           "alias": "txn_bytes_median",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -787,7 +787,7 @@
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "febedkgp47y0wa"
+        "uid": {{ json .DatasourceUID }}
       },
       "fieldConfig": {
         "defaults": {
@@ -872,7 +872,7 @@
           "alias": "tpb_max",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -920,7 +920,7 @@
           "alias": "tpb_pct95",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -970,7 +970,7 @@
           "alias": "tpb_median",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -1021,7 +1021,7 @@
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "febedkgp47y0wa"
+        "uid": {{ json .DatasourceUID }}
       },
       "description": "All transactions broken down into error codes, stacked\nSuccessful transactions are in a separate layer to provide the volume baseline.",
       "fieldConfig": {
@@ -1155,7 +1155,7 @@
           "alias": "success",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -1221,7 +1221,7 @@
           "alias": "$tag_codespace:$tag_code",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -1289,7 +1289,7 @@
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "febedkgp47y0wa"
+        "uid": {{ json .DatasourceUID }}
       },
       "fieldConfig": {
         "defaults": {
@@ -1434,7 +1434,7 @@
           "alias": "gas_max",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -1481,7 +1481,7 @@
           "alias": "gas_pct95",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -1531,7 +1531,7 @@
           "alias": "gas_median",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -1579,7 +1579,7 @@
           "alias": "gas_wanted_max",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -1630,7 +1630,7 @@
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "febedkgp47y0wa"
+        "uid": {{ json .DatasourceUID }}
       },
       "fieldConfig": {
         "defaults": {
@@ -1722,7 +1722,7 @@
         {
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -1827,7 +1827,7 @@
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "febedkgp47y0wa"
+        "uid": {{ json .DatasourceUID }}
       },
       "fieldConfig": {
         "defaults": {
@@ -1934,7 +1934,7 @@
           "alias": "block_events_max",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -1982,7 +1982,7 @@
           "alias": "block_events_pct95",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -2032,7 +2032,7 @@
           "alias": "block_events_median",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -2080,7 +2080,7 @@
           "alias": "tx_events_max",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -2128,7 +2128,7 @@
           "alias": "tx_events_median",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -2176,7 +2176,7 @@
           "alias": "tx_events_pct95",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -2226,7 +2226,7 @@
           "alias": "total_max",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -2294,7 +2294,7 @@
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "febedkgp47y0wa"
+        "uid": {{ json .DatasourceUID }}
       },
       "description": "Sum all missed rounds and group by block proposer. \nShows that the biggest contributor to potential round issues is the block contents that can't be processed in time, no matter which proposer it was.",
       "fieldConfig": {
@@ -2390,7 +2390,7 @@
           "alias": "$tag_validator",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -2459,7 +2459,7 @@
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "febedkgp47y0wa"
+        "uid": {{ json .DatasourceUID }}
       },
       "fieldConfig": {
         "defaults": {
@@ -2636,7 +2636,7 @@
           "alias": "slow blocks \u003e1.2s",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -2698,7 +2698,7 @@
           "alias": "rounds missed",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -2751,7 +2751,7 @@
           "alias": "max slow time \u003e1.2s",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -2810,7 +2810,7 @@
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "febedkgp47y0wa"
+        "uid": {{ json .DatasourceUID }}
       },
       "description": "",
       "fieldConfig": {
@@ -2941,7 +2941,7 @@
           "alias": "$tag_validator",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -3007,7 +3007,7 @@
           "alias": "all_blocks",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -3064,7 +3064,7 @@
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "febedkgp47y0wa"
+        "uid": {{ json .DatasourceUID }}
       },
       "fieldConfig": {
         "defaults": {
@@ -3183,7 +3183,7 @@
           "alias": "blocktime_pct99.95",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -3239,7 +3239,7 @@
           "alias": "blocktime_median",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -3295,7 +3295,7 @@
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "febedkgp47y0wa"
+        "uid": {{ json .DatasourceUID }}
       },
       "fieldConfig": {
         "defaults": {
@@ -3389,7 +3389,7 @@
           "alias": "$tag_proposer",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -3451,7 +3451,7 @@
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "febedkgp47y0wa"
+        "uid": {{ json .DatasourceUID }}
       },
       "description": "",
       "fieldConfig": {
@@ -3543,7 +3543,7 @@
           "alias": "$tag_validator",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -3612,7 +3612,7 @@
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "febedkgp47y0wa"
+        "uid": {{ json .DatasourceUID }}
       },
       "fieldConfig": {
         "defaults": {
@@ -3710,7 +3710,7 @@
           "alias": "$tag_proposer",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -3785,7 +3785,7 @@
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "febedkgp47y0wa"
+        "uid": {{ json .DatasourceUID }}
       },
       "description": "Successful transactions are in a separate layer to provide the volume baseline.",
       "fieldConfig": {
@@ -3926,7 +3926,7 @@
           "alias": "$tag_sender",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -3991,7 +3991,7 @@
           "alias": "success",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -4048,7 +4048,7 @@
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "febedkgp47y0wa"
+        "uid": {{ json .DatasourceUID }}
       },
       "description": "Successful transactions are in a separate layer to provide the volume baseline.",
       "fieldConfig": {
@@ -4189,7 +4189,7 @@
           "alias": "$tag_subaccount_id",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -4254,7 +4254,7 @@
           "alias": "success",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -4324,7 +4324,7 @@
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "febedkgp47y0wa"
+        "uid": {{ json .DatasourceUID }}
       },
       "description": "Count of events grouped by event type from Finalize Block Events. Only Injective modules",
       "fieldConfig": {
@@ -4412,7 +4412,7 @@
           "alias": "$tag_ev_type",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -4474,7 +4474,7 @@
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "febedkgp47y0wa"
+        "uid": {{ json .DatasourceUID }}
       },
       "description": "Count of events grouped by event type from Tx Events. Only Injective modules",
       "fieldConfig": {
@@ -4587,7 +4587,7 @@
           "alias": "$tag_ev_type",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -4646,7 +4646,7 @@
           "alias": "wasm",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -4703,7 +4703,7 @@
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "febedkgp47y0wa"
+        "uid": {{ json .DatasourceUID }}
       },
       "description": "Count of events grouped by event type from Finalize Block Events. Filtered without Injective modules",
       "fieldConfig": {
@@ -4788,7 +4788,7 @@
           "alias": "$tag_ev_type",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -4850,7 +4850,7 @@
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "febedkgp47y0wa"
+        "uid": {{ json .DatasourceUID }}
       },
       "description": "Count of events grouped by event type from Tx Events. Filtered without Injective modules and WASM dApps",
       "fieldConfig": {
@@ -4935,7 +4935,7 @@
           "alias": "$tag_ev_type",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -5003,7 +5003,7 @@
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "febedkgp47y0wa"
+        "uid": {{ json .DatasourceUID }}
       },
       "fieldConfig": {
         "defaults": {
@@ -5090,7 +5090,7 @@
           "alias": "$tag_msg_name.$tag_arity_field",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -5161,7 +5161,7 @@
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "febedkgp47y0wa"
+        "uid": {{ json .DatasourceUID }}
       },
       "description": "",
       "fieldConfig": {
@@ -5249,7 +5249,7 @@
           "alias": "$tag_ev_type.$tag_arity_field",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -5308,7 +5308,7 @@
           "alias": "$tag_ev_type.$tag_arity_field",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -5393,7 +5393,7 @@
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "febedkgp47y0wa"
+        "uid": {{ json .DatasourceUID }}
       },
       "fieldConfig": {
         "defaults": {
@@ -5484,7 +5484,7 @@
           "alias": "$tag_msg_name",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -5564,7 +5564,7 @@
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "febedkgp47y0wa"
+        "uid": {{ json .DatasourceUID }}
       },
       "fieldConfig": {
         "defaults": {
@@ -5644,7 +5644,7 @@
           "alias": "txns_fee_max",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -5697,7 +5697,7 @@
           "alias": "txns_fee_pct95",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -5753,7 +5753,7 @@
           "alias": "txns_fee_median",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -5810,7 +5810,7 @@
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "febedkgp47y0wa"
+        "uid": {{ json .DatasourceUID }}
       },
       "fieldConfig": {
         "defaults": {
@@ -5900,7 +5900,7 @@
           "alias": "$tag_fee_spender",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -5968,7 +5968,7 @@
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "febedkgp47y0wa"
+        "uid": {{ json .DatasourceUID }}
       },
       "fieldConfig": {
         "defaults": {
@@ -6056,7 +6056,7 @@
           "alias": "$tag_msg_name",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -6130,7 +6130,7 @@
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "febedkgp47y0wa"
+        "uid": {{ json .DatasourceUID }}
       },
       "fieldConfig": {
         "defaults": {
@@ -6277,7 +6277,7 @@
           "alias": "price_max",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -6324,7 +6324,7 @@
           "alias": "price_pct95",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -6374,7 +6374,7 @@
           "alias": "price_median",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -6425,7 +6425,7 @@
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "febedkgp47y0wa"
+        "uid": {{ json .DatasourceUID }}
       },
       "fieldConfig": {
         "defaults": {
@@ -6506,7 +6506,7 @@
           "alias": "fee",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -6562,7 +6562,7 @@
     {
       "datasource": {
         "type": "influxdb",
-        "uid": "febedkgp47y0wa"
+        "uid": {{ json .DatasourceUID }}
       },
       "fieldConfig": {
         "defaults": {
@@ -6649,7 +6649,7 @@
           "alias": "$tag_msg_name.$tag_arity_field",
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "groupBy": [
             {
@@ -6730,7 +6730,7 @@
         {
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "fieldConfig": {
             "defaults": {
@@ -6813,7 +6813,7 @@
               "alias": "tps_observed",
               "datasource": {
                 "type": "influxdb",
-                "uid": "febedkgp47y0wa"
+                "uid": {{ json .DatasourceUID }}
               },
               "groupBy": [
                 {
@@ -6864,7 +6864,7 @@
         {
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "fieldConfig": {
             "defaults": {
@@ -6946,7 +6946,7 @@
               "alias": "txns",
               "datasource": {
                 "type": "influxdb",
-                "uid": "febedkgp47y0wa"
+                "uid": {{ json .DatasourceUID }}
               },
               "groupBy": [
                 {
@@ -7079,7 +7079,7 @@
               "alias": "tps_observed",
               "datasource": {
                 "type": "influxdb",
-                "uid": "febedkgp47y0wa"
+                "uid": {{ json .DatasourceUID }}
               },
               "groupBy": [
                 {
@@ -7130,7 +7130,7 @@
         {
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "description": "Count of events grouped by event type from WASM module and dApps.",
           "fieldConfig": {
@@ -7213,7 +7213,7 @@
               "alias": "wasm",
               "datasource": {
                 "type": "influxdb",
-                "uid": "febedkgp47y0wa"
+                "uid": {{ json .DatasourceUID }}
               },
               "groupBy": [
                 {
@@ -7266,7 +7266,7 @@
               "alias": "$tag_ev_type",
               "datasource": {
                 "type": "influxdb",
-                "uid": "febedkgp47y0wa"
+                "uid": {{ json .DatasourceUID }}
               },
               "groupBy": [
                 {
@@ -7331,7 +7331,7 @@
             "type": "influxdb",
             "uid": "cebedhz865erkd"
           },
-          "description": "https://sentry.tm.injective.network:443",
+          "description": {{ json .RPCURL }},
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -7399,7 +7399,7 @@
             {
               "targetBlank": true,
               "title": "RPC",
-              "url": "https://sentry.tm.injective.network:443"
+              "url": {{ json .RPCURL }}
             }
           ],
           "options": {
@@ -7519,7 +7519,7 @@
         {
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "fieldConfig": {
             "defaults": {
@@ -7601,7 +7601,7 @@
               "alias": "tx_events",
               "datasource": {
                 "type": "influxdb",
-                "uid": "febedkgp47y0wa"
+                "uid": {{ json .DatasourceUID }}
               },
               "groupBy": [
                 {
@@ -7648,7 +7648,7 @@
               "alias": "block_events",
               "datasource": {
                 "type": "influxdb",
-                "uid": "febedkgp47y0wa"
+                "uid": {{ json .DatasourceUID }}
               },
               "groupBy": [
                 {
@@ -7882,7 +7882,7 @@
         {
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "fieldConfig": {
             "defaults": {
@@ -7987,7 +7987,7 @@
               "alias": "block_events_max",
               "datasource": {
                 "type": "influxdb",
-                "uid": "febedkgp47y0wa"
+                "uid": {{ json .DatasourceUID }}
               },
               "groupBy": [
                 {
@@ -8035,7 +8035,7 @@
               "alias": "block_events_pct95",
               "datasource": {
                 "type": "influxdb",
-                "uid": "febedkgp47y0wa"
+                "uid": {{ json .DatasourceUID }}
               },
               "groupBy": [
                 {
@@ -8085,7 +8085,7 @@
               "alias": "block_events_median",
               "datasource": {
                 "type": "influxdb",
-                "uid": "febedkgp47y0wa"
+                "uid": {{ json .DatasourceUID }}
               },
               "groupBy": [
                 {
@@ -8133,7 +8133,7 @@
               "alias": "tx_events_max",
               "datasource": {
                 "type": "influxdb",
-                "uid": "febedkgp47y0wa"
+                "uid": {{ json .DatasourceUID }}
               },
               "groupBy": [
                 {
@@ -8181,7 +8181,7 @@
               "alias": "tx_events_pct95",
               "datasource": {
                 "type": "influxdb",
-                "uid": "febedkgp47y0wa"
+                "uid": {{ json .DatasourceUID }}
               },
               "groupBy": [
                 {
@@ -8231,7 +8231,7 @@
               "alias": "tx_events_median",
               "datasource": {
                 "type": "influxdb",
-                "uid": "febedkgp47y0wa"
+                "uid": {{ json .DatasourceUID }}
               },
               "groupBy": [
                 {
@@ -8282,7 +8282,7 @@
         {
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "description": "100% of all active set signatures classified by type, per block.\n\nSkipped means proposer was slow, so validator skipped singing to submit  keep-alive.\n\nMissing means validator was slow to process the proposal in time and commit signature back.",
           "fieldConfig": {
@@ -8370,7 +8370,7 @@
               "alias": "skipped_out_of_60_avg",
               "datasource": {
                 "type": "influxdb",
-                "uid": "febedkgp47y0wa"
+                "uid": {{ json .DatasourceUID }}
               },
               "groupBy": [
                 {
@@ -8430,7 +8430,7 @@
               "alias": "missing_out_of_60_avg",
               "datasource": {
                 "type": "influxdb",
-                "uid": "febedkgp47y0wa"
+                "uid": {{ json .DatasourceUID }}
               },
               "groupBy": [
                 {
@@ -8490,7 +8490,7 @@
               "alias": "ok_out_of_60_avg",
               "datasource": {
                 "type": "influxdb",
-                "uid": "febedkgp47y0wa"
+                "uid": {{ json .DatasourceUID }}
               },
               "groupBy": [
                 {
@@ -8547,7 +8547,7 @@
         {
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "description": "",
           "fieldConfig": {
@@ -8630,7 +8630,7 @@
               "alias": "$tag_ev_type",
               "datasource": {
                 "type": "influxdb",
-                "uid": "febedkgp47y0wa"
+                "uid": {{ json .DatasourceUID }}
               },
               "groupBy": [
                 {
@@ -8692,7 +8692,7 @@
         {
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "description": "Sum all missed rounds and group by block proposer. \nShows that the biggest contributor to potential round issues is the block contents that can't be processed in time, no matter which proposer it was.",
           "fieldConfig": {
@@ -8847,7 +8847,7 @@
               "alias": "$tag_proposer",
               "datasource": {
                 "type": "influxdb",
-                "uid": "febedkgp47y0wa"
+                "uid": {{ json .DatasourceUID }}
               },
               "groupBy": [
                 {
@@ -8988,7 +8988,7 @@
         {
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "description": "Count and sum of all missed signatures as reported in the last commit. Means that validators didn't have time to process proposal. This is grouped by proposer. \n\nLastly, it shows % of missed signatures per proposer's block.\n\nSo, this highlights slow proposers.",
           "fieldConfig": {
@@ -9129,7 +9129,7 @@
               "alias": "$tag_proposer",
               "datasource": {
                 "type": "influxdb",
-                "uid": "febedkgp47y0wa"
+                "uid": {{ json .DatasourceUID }}
               },
               "groupBy": [
                 {
@@ -9189,7 +9189,7 @@
               "alias": "blocks_proposed",
               "datasource": {
                 "type": "influxdb",
-                "uid": "febedkgp47y0wa"
+                "uid": {{ json .DatasourceUID }}
               },
               "groupBy": [
                 {
@@ -9246,7 +9246,7 @@
         {
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "fieldConfig": {
             "defaults": {
@@ -9364,7 +9364,7 @@
               "alias": "blocktime_mean",
               "datasource": {
                 "type": "influxdb",
-                "uid": "febedkgp47y0wa"
+                "uid": {{ json .DatasourceUID }}
               },
               "groupBy": [
                 {
@@ -9414,7 +9414,7 @@
         {
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "description": "Count and sum of all missed signatures as reported in the last commit. Means that validators didn't have time to process proposal. This is grouped by proposer. \n\nLastly, it shows % of missed signatures per proposer's block.\n\nSo, this highlights slow proposers.",
           "fieldConfig": {
@@ -9573,7 +9573,7 @@
               "alias": "all_blocks",
               "datasource": {
                 "type": "influxdb",
-                "uid": "febedkgp47y0wa"
+                "uid": {{ json .DatasourceUID }}
               },
               "groupBy": [
                 {
@@ -9627,7 +9627,7 @@
               "alias": "sig_missing",
               "datasource": {
                 "type": "influxdb",
-                "uid": "febedkgp47y0wa"
+                "uid": {{ json .DatasourceUID }}
               },
               "groupBy": [
                 {
@@ -9687,7 +9687,7 @@
               "alias": "$tag_proposer",
               "datasource": {
                 "type": "influxdb",
-                "uid": "febedkgp47y0wa"
+                "uid": {{ json .DatasourceUID }}
               },
               "groupBy": [
                 {
@@ -9876,7 +9876,7 @@
         {
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "description": "Count and sum of all skipped signatures as reported in the last commit. Means that validator didn't get a valid proposal in time or proposal was invalid. This is grouped by proposer. \n\nLastly, it shows % of skipped signatures per proposer's block.\n\nSo, this shows slow proposers.",
           "fieldConfig": {
@@ -10077,7 +10077,7 @@
               "alias": "all_blocks",
               "datasource": {
                 "type": "influxdb",
-                "uid": "febedkgp47y0wa"
+                "uid": {{ json .DatasourceUID }}
               },
               "groupBy": [
                 {
@@ -10131,7 +10131,7 @@
               "alias": "sig_skipped",
               "datasource": {
                 "type": "influxdb",
-                "uid": "febedkgp47y0wa"
+                "uid": {{ json .DatasourceUID }}
               },
               "groupBy": [
                 {
@@ -10191,7 +10191,7 @@
               "alias": "$tag_proposer",
               "datasource": {
                 "type": "influxdb",
-                "uid": "febedkgp47y0wa"
+                "uid": {{ json .DatasourceUID }}
               },
               "groupBy": [
                 {
@@ -10424,7 +10424,7 @@
         {
           "datasource": {
             "type": "influxdb",
-            "uid": "febedkgp47y0wa"
+            "uid": {{ json .DatasourceUID }}
           },
           "fieldConfig": {
             "defaults": {
@@ -10509,7 +10509,7 @@
               "alias": "all_blocks",
               "datasource": {
                 "type": "influxdb",
-                "uid": "febedkgp47y0wa"
+                "uid": {{ json .DatasourceUID }}
               },
               "groupBy": [
                 {
@@ -10556,7 +10556,7 @@
               "alias": "non_empty_blocks",
               "datasource": {
                 "type": "influxdb",
-                "uid": "febedkgp47y0wa"
+                "uid": {{ json .DatasourceUID }}
               },
               "groupBy": [
                 {
@@ -10746,12 +10746,12 @@
       },
       {
         "current": {
-          "text": "injective-1",
-          "value": "injective-1"
+          "text": {{ json .ChainID }},
+          "value": {{ json .ChainID }}
         },
         "datasource": {
           "type": "influxdb",
-          "uid": "febedkgp47y0wa"
+          "uid": {{ json .DatasourceUID }}
         },
         "definition": "show tag values from coremon_block_report  with key=chain_id;",
         "includeAll": false,
@@ -10813,7 +10813,7 @@
   },
   "timepicker": {},
   "timezone": "browser",
-  "title": "Coremon: Mainnet",
-  "uid": "bdzlj2m9m3a4ga",
+  "title": {{ json .Title }},
+  "uid": {{ json .UID }},
   "version": 113
 }
