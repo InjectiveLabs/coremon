@@ -29,6 +29,18 @@ var nINJ = sdkmath.LegacyMustNewDecFromStr("1000000000")
 const (
 	txFeesEventType      = "txfees"
 	txFeesBaseFeeAttrKey = "basefee"
+
+	// pbtsPrecisionThreshold matches CometBFT v1's DefaultSynchronyParams().Precision (505ms).
+	// Validators whose precommit timestamp deviates from the stake-weighted commit median beyond
+	// this bound, or hits BFT Time's +1ms lower clamp, are at risk under PBTS.
+	pbtsPrecisionThreshold = 505 * time.Millisecond
+
+	// bftTimeIota is CometBFT BFT Time's minimum +1ms increment above the previous block time.
+	bftTimeIota = time.Millisecond
+
+	// minRobustSigmaMs floors the MAD-derived scale for std_dev_distance so tight sub-millisecond
+	// validator clusters (e.g. co-located testnet nodes) do not explode Z-scores.
+	minRobustSigmaMs = 1.0
 )
 
 func NewBlockHandlerWithMetrics(
@@ -128,7 +140,27 @@ func NewBlockHandlerWithMetrics(
 			}
 		}
 
-		lastCommitSigs, stdDev := lastCommitMetrics(nextBlock.Block, activeSet)
+		// LastCommit in block H carries precommits for block H-1. Only use prevBlock
+		// for H-1's timestamp (+1ms clamp detection) and H-1's validator voting powers
+		// when processing consecutively in forward order (prevBlock.Height == H-1).
+		var prevBlockTime time.Time
+		commitPowerSet := activeSet
+		if prevBlock.Block != nil && prevBlock.Block.Height == nextBlock.Block.Height-1 {
+			prevBlockTime = prevBlock.Block.Time
+			if len(prevBlock.ActiveSet) > 0 {
+				commitPowerSet = make(map[string]ActiveSetValidator, len(prevBlock.ActiveSet))
+				for _, validator := range prevBlock.ActiveSet {
+					commitPowerSet[validator.Address.String()] = ActiveSetValidator{
+						Address:  validator.Address.String(),
+						Shares:   float64(validator.VotingPower),
+						Priority: validator.ProposerPriority,
+					}
+				}
+			}
+		}
+
+		lastCommitSigs, commitSummary := lastCommitMetricsWithSummary(nextBlock.Block, prevBlockTime, activeSet, commitPowerSet)
+		stdDev := commitSummary.RobustStdDevMs
 
 		newBlockHandlerPace.StepN(1)
 		blocksPaceReporting.StepN(1)
@@ -165,14 +197,22 @@ func NewBlockHandlerWithMetrics(
 					p = p.AddField("sig_missing", 1)
 				}
 
-				if validatorMetrics.Status != bfttypes.BlockIDFlagAbsent {
+				if validatorMetrics.Status == bfttypes.BlockIDFlagCommit {
+					p = p.AddField("median_offset", float64(validatorMetrics.MedianOffset)/float64(time.Millisecond))
+
+					if validatorMetrics.ClockClamped {
+						p = p.AddField("clock_clamped", 1)
+					}
+
+					if validatorMetrics.PBTSDriftExceeded {
+						p = p.AddField("pbts_drift_exceeded", 1)
+					}
+
 					if validatorMetrics.AbsoluteDelay != 0 {
 						p = p.AddField("abs_delay", float64(validatorMetrics.AbsoluteDelay)/float64(time.Millisecond))
 					}
 
-					if validatorMetrics.StdDevDistance != 0 {
-						p = p.AddField("std_dev_distance", validatorMetrics.StdDevDistance)
-					}
+					p = p.AddField("std_dev_distance", validatorMetrics.StdDevDistance)
 
 					if validatorMetrics.ReactionTime != 0 {
 						p = p.AddField("reaction_time", float64(validatorMetrics.ReactionTime)/float64(time.Millisecond))
@@ -185,6 +225,8 @@ func NewBlockHandlerWithMetrics(
 							p = p.AddField("proposer_delay", float64(*validatorMetrics.ProposerDelay)/float64(time.Millisecond))
 						}
 					}
+				} else if validatorMetrics.Status == bfttypes.BlockIDFlagNil && validatorMetrics.IsProposer {
+					p = p.AddField("is_proposer", 1)
 				}
 
 				if val, ok := activeSet[validatorAddress]; ok {
@@ -650,6 +692,20 @@ func NewBlockHandlerWithMetrics(
 				p = p.AddField("sig_time_std_dev", stdDev)
 			}
 
+			if commitSummary.CommitCount > 0 {
+				p = p.AddField("commit_offset_min", float64(commitSummary.MinMedianOffset)/float64(time.Millisecond))
+				p = p.AddField("commit_offset_max", float64(commitSummary.MaxMedianOffset)/float64(time.Millisecond))
+				p = p.AddField("block_time_vs_commit_median", float64(commitSummary.BlockTimeVsMedian)/float64(time.Millisecond))
+
+				if commitSummary.ClampedCount > 0 {
+					p = p.AddField("commit_clamped_count", commitSummary.ClampedCount)
+				}
+
+				if commitSummary.PBTSDriftExceededCount > 0 {
+					p = p.AddField("pbts_drift_exceeded_count", commitSummary.PBTSDriftExceededCount)
+				}
+			}
+
 			allTags.Range(func(k, v string) bool {
 				p = p.AddTag(k, v)
 				return false
@@ -787,14 +843,28 @@ func parseTxFeesBaseFeeEvent(event abci.Event) (sdkmath.LegacyDec, string, bool,
 }
 
 type LastCommitMetricsPerValidator struct {
-	Timestamp      time.Time
-	IsProposer     bool
-	Status         bfttypes.BlockIDFlag
-	AbsoluteDelay  time.Duration
-	RelativeDelay  time.Duration
-	StdDevDistance float64
-	ProposerDelay  *time.Duration // Only set for proposer, measures delay relative to earliest non-proposer signature
-	ReactionTime   time.Duration  // Time since earliest non-proposer signature, zero for proposer and earliest signer
+	Timestamp         time.Time
+	IsProposer        bool
+	Status            bfttypes.BlockIDFlag
+	AbsoluteDelay     time.Duration
+	RelativeDelay     time.Duration
+	MedianOffset      time.Duration // Signed offset vs stake-weighted commit median (negative = behind, positive = ahead/slow)
+	ClockClamped      bool          // True if sig.Timestamp == prevBlockTime + 1ms (BFT Time lower clamp)
+	PBTSDriftExceeded bool          // True if ClockClamped or |MedianOffset| > pbtsPrecisionThreshold (505ms)
+	StdDevDistance    float64       // Outlier-resistant MAD-scaled Z-score relative to stake-weighted commit median
+	ProposerDelay     *time.Duration // Only set for proposer, measures delay relative to earliest non-proposer signature
+	ReactionTime      time.Duration  // Time since earliest non-proposer signature, zero for proposer and earliest signer
+}
+
+type LastCommitSummary struct {
+	CommitCount            int
+	WeightedMedianTime     time.Time
+	MinMedianOffset        time.Duration
+	MaxMedianOffset        time.Duration
+	BlockTimeVsMedian      time.Duration
+	RobustStdDevMs         float64
+	ClampedCount           int
+	PBTSDriftExceededCount int
 }
 
 type ActiveSetValidator struct {
@@ -809,7 +879,8 @@ type ValidtatorSigSortable struct {
 }
 
 // computeSortedValidatorSigs returns a sorted slice of ValidtatorSigSortable
-// containing validator signatures sorted by timestamp
+// containing commit validator signatures sorted chronologically via Time.Before
+// (safe across Go's UnixNano int64 overflow boundary).
 func computeSortedValidatorSigs(block *bfttypes.Block) []ValidtatorSigSortable {
 	if block.LastCommit == nil || len(block.LastCommit.Signatures) == 0 {
 		return nil
@@ -830,12 +901,109 @@ func computeSortedValidatorSigs(block *bfttypes.Block) []ValidtatorSigSortable {
 		})
 	}
 
-	// Sort by timestamp
+	// Sort chronologically using Time.Before (never UnixNano)
 	sort.Slice(sigs, func(i, j int) bool {
+		if sigs[i].Timestamp.Equal(sigs[j].Timestamp) {
+			return sigs[i].Address < sigs[j].Address
+		}
 		return sigs[i].Timestamp.Before(sigs[j].Timestamp)
 	})
 
 	return sigs
+}
+
+// computeWeightedMedianSigTime computes the stake-weighted median timestamp across
+// chronologically sorted commit signatures using strict majority crossing (> total/2).
+// If voting power is unavailable (e.g. empty activeSet), all commit signers get equal weight 1.
+func computeWeightedMedianSigTime(
+	sortedSigs []ValidtatorSigSortable,
+	powerSet map[string]ActiveSetValidator,
+) time.Time {
+	if len(sortedSigs) == 0 {
+		return time.Time{}
+	}
+
+	weights := make([]int64, len(sortedSigs))
+	var totalWeight int64
+	for i, sig := range sortedSigs {
+		if val, ok := powerSet[sig.Address]; ok && val.Shares > 0 {
+			w := int64(math.Round(val.Shares))
+			if w > 0 {
+				weights[i] = w
+				totalWeight += w
+			}
+		}
+	}
+
+	if totalWeight <= 0 {
+		for i := range weights {
+			weights[i] = 1
+		}
+		totalWeight = int64(len(sortedSigs))
+	}
+
+	half := totalWeight / 2
+	var cumulative int64
+	for i, sig := range sortedSigs {
+		cumulative += weights[i]
+		if cumulative > half {
+			return sig.Timestamp
+		}
+	}
+
+	return sortedSigs[len(sortedSigs)-1].Timestamp
+}
+
+// computeMedianOffsets returns each signing validator's signed timestamp offset relative
+// to the stake-weighted commit median.
+func computeMedianOffsets(
+	sortedSigs []ValidtatorSigSortable,
+	weightedMedian time.Time,
+) map[string]time.Duration {
+	if len(sortedSigs) == 0 {
+		return nil
+	}
+
+	offsets := make(map[string]time.Duration, len(sortedSigs))
+	for _, sig := range sortedSigs {
+		offsets[sig.Address] = sig.Timestamp.Sub(weightedMedian)
+	}
+
+	return offsets
+}
+
+// computeRobustStdDevMs computes an outlier-resistant scale estimate (in milliseconds)
+// from signed median offsets using MAD (1.4826 * median(|offset_i|)).
+// Returns 0 when fewer than 2 signatures are present.
+func computeRobustStdDevMs(offsets map[string]time.Duration) float64 {
+	if len(offsets) < 2 {
+		return 0
+	}
+
+	absMs := make([]float64, 0, len(offsets))
+	for _, offset := range offsets {
+		absMs = append(absMs, math.Abs(float64(offset)/float64(time.Millisecond)))
+	}
+	sort.Float64s(absMs)
+
+	var mad float64
+	mid := len(absMs) / 2
+	if len(absMs)%2 == 1 {
+		mad = absMs[mid]
+	} else {
+		mad = (absMs[mid-1] + absMs[mid]) / 2.0
+	}
+
+	return 1.4826 * mad
+}
+
+// computeRobustZScore computes a robust Z-score for a signed median offset using
+// max(robustStdDevMs, minRobustSigmaMs) so tight clusters do not explode Z-scores
+// while genuine clock outliers remain clearly separated.
+func computeRobustZScore(offset time.Duration, robustStdDevMs float64) float64 {
+	sigma := math.Max(robustStdDevMs, minRobustSigmaMs)
+	offsetMs := float64(offset) / float64(time.Millisecond)
+	return offsetMs / sigma
 }
 
 // computeRelativeDelays returns a map of validator addresses to their relative delays
@@ -928,17 +1096,44 @@ func lastCommitMetrics(
 	block *bfttypes.Block,
 	activeSet map[string]ActiveSetValidator,
 ) (map[string]LastCommitMetricsPerValidator, float64) {
+	perVal, summary := lastCommitMetricsWithSummary(block, time.Time{}, activeSet, activeSet)
+	return perVal, summary.RobustStdDevMs
+}
+
+func lastCommitMetricsWithSummary(
+	block *bfttypes.Block,
+	prevBlockTime time.Time,
+	activeSet map[string]ActiveSetValidator,
+	commitPowerSet map[string]ActiveSetValidator,
+) (map[string]LastCommitMetricsPerValidator, LastCommitSummary) {
 	if block.LastCommit == nil || len(block.LastCommit.Signatures) == 0 {
-		return nil, 0
+		return nil, LastCommitSummary{}
 	}
 
 	metricsPerValidator := make(map[string]LastCommitMetricsPerValidator)
 	proposerAddress := block.Header.ProposerAddress.String()
 
-	// Get sorted validator signatures for timing analysis
+	// Get sorted commit signatures for timing analysis
 	sortedSigs := computeSortedValidatorSigs(block)
 	if len(sortedSigs) == 0 {
-		return metricsPerValidator, 0
+		for _, sig := range block.LastCommit.Signatures {
+			if sig.BlockIDFlag == bfttypes.BlockIDFlagNil {
+				valAddress := sig.ValidatorAddress.String()
+				metricsPerValidator[valAddress] = LastCommitMetricsPerValidator{
+					Timestamp:  sig.Timestamp,
+					Status:     sig.BlockIDFlag,
+					IsProposer: valAddress == proposerAddress,
+				}
+			}
+		}
+		for _, val := range activeSet {
+			if _, ok := metricsPerValidator[val.Address]; !ok {
+				metricsPerValidator[val.Address] = LastCommitMetricsPerValidator{
+					Status: bfttypes.BlockIDFlagAbsent,
+				}
+			}
+		}
+		return metricsPerValidator, LastCommitSummary{}
 	}
 
 	// Find earliest non-proposer signature time and address
@@ -953,11 +1148,29 @@ func lastCommitMetrics(
 		}
 	}
 
-	// Compute relative delays for each validator
+	// Compute stake-weighted median timestamp and signed offsets (outlier-resistant)
+	weightedMedian := computeWeightedMedianSigTime(sortedSigs, commitPowerSet)
+	medianOffsets := computeMedianOffsets(sortedSigs, weightedMedian)
+	robustStdDevMs := computeRobustStdDevMs(medianOffsets)
+
+	// Legacy min-anchored relative delays kept for backwards compatibility on abs_delay
 	relativeDelays := computeRelativeDelays(sortedSigs)
 
-	// Compute standard deviation of delays
-	stdDev := computeStdDevOfDelays(relativeDelays)
+	var clampTarget time.Time
+	if !prevBlockTime.IsZero() {
+		clampTarget = prevBlockTime.Add(bftTimeIota)
+	}
+
+	summary := LastCommitSummary{
+		CommitCount:        len(sortedSigs),
+		WeightedMedianTime: weightedMedian,
+		MinMedianOffset:    sortedSigs[0].Timestamp.Sub(weightedMedian),
+		MaxMedianOffset:    sortedSigs[len(sortedSigs)-1].Timestamp.Sub(weightedMedian),
+		RobustStdDevMs:     robustStdDevMs,
+	}
+	if !block.Time.IsZero() {
+		summary.BlockTimeVsMedian = block.Time.Sub(weightedMedian)
+	}
 
 	// Process each signature
 	for _, sig := range block.LastCommit.Signatures {
@@ -968,20 +1181,39 @@ func lastCommitMetrics(
 
 		valAddress := sig.ValidatorAddress.String()
 
-		// Get relative delay for this validator
-		relativeDelay := relativeDelays[valAddress]
+		// Nil precommits occur after a timeout rather than normal precommit; record status only.
+		if sig.BlockIDFlag == bfttypes.BlockIDFlagNil {
+			metricsPerValidator[valAddress] = LastCommitMetricsPerValidator{
+				Timestamp:  sig.Timestamp,
+				Status:     sig.BlockIDFlag,
+				IsProposer: valAddress == proposerAddress,
+			}
+			continue
+		}
 
-		// Compute standard deviation distance
-		stdDevDistance := computeStdDevDistance(relativeDelay, stdDev, relativeDelays)
+		relativeDelay := relativeDelays[valAddress]
+		medianOffset := medianOffsets[valAddress]
+		clockClamped := !clampTarget.IsZero() && sig.Timestamp.Equal(clampTarget)
+		pbtsExceeded := clockClamped || medianOffset > pbtsPrecisionThreshold || medianOffset < -pbtsPrecisionThreshold
+
+		if clockClamped {
+			summary.ClampedCount++
+		}
+		if pbtsExceeded {
+			summary.PBTSDriftExceededCount++
+		}
 
 		// Create metrics object
 		metrics := LastCommitMetricsPerValidator{
-			Timestamp:      sig.Timestamp,
-			Status:         sig.BlockIDFlag,
-			RelativeDelay:  relativeDelay,
-			AbsoluteDelay:  sig.Timestamp.Sub(sortedSigs[0].Timestamp),
-			StdDevDistance: stdDevDistance,
-			IsProposer:     valAddress == proposerAddress,
+			Timestamp:         sig.Timestamp,
+			Status:            sig.BlockIDFlag,
+			RelativeDelay:     relativeDelay,
+			AbsoluteDelay:     sig.Timestamp.Sub(sortedSigs[0].Timestamp),
+			MedianOffset:      medianOffset,
+			ClockClamped:      clockClamped,
+			PBTSDriftExceeded: pbtsExceeded,
+			StdDevDistance:    computeRobustZScore(medianOffset, robustStdDevMs),
+			IsProposer:        valAddress == proposerAddress,
 		}
 
 		// For proposer, compute delay relative to earliest non-proposer signature
@@ -1012,7 +1244,7 @@ func lastCommitMetrics(
 		}
 	}
 
-	return metricsPerValidator, stdDev
+	return metricsPerValidator, summary
 }
 
 func writeInfluxPoints(

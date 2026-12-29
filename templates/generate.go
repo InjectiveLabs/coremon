@@ -51,7 +51,7 @@ type dashboardOutput struct {
 
 var networks = map[string]networkProfile{
 	"mainnet": {
-		ValidatorLCDURL: "http://localhost:15337",
+		ValidatorLCDURL: "https://sentry.lcd.injective.network",
 		RPCURL:          "https://sentry.tm.injective.network:443",
 		DatasourceUID:   "febedkgp47y0wa",
 		Title:           "Coremon: Mainnet",

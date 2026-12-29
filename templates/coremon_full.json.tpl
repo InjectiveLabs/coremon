@@ -2296,7 +2296,7 @@
         "type": "influxdb",
         "uid": {{ json .DatasourceUID }}
       },
-      "description": "Sum all missed rounds and group by block proposer. \nShows that the biggest contributor to potential round issues is the block contents that can't be processed in time, no matter which proposer it was.",
+      "description": "Signed difference (ms) between each validator's precommit timestamp and the stake-weighted commit median. Negative = clock behind network; positive = clock ahead or slow signing. Dashed thresholds mark CometBFT PBTS default Precision (±505ms).",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -2304,16 +2304,16 @@
           },
           "custom": {
             "axisBorderShow": false,
-            "axisCenteredZero": false,
+            "axisCenteredZero": true,
             "axisColorMode": "text",
             "axisLabel": "",
             "axisPlacement": "auto",
-            "axisSoftMax": 3,
-            "axisSoftMin": -3,
+            "axisSoftMax": 550,
+            "axisSoftMin": -550,
             "barAlignment": 0,
             "barWidthFactor": 0.6,
-            "drawStyle": "bars",
-            "fillOpacity": 52,
+            "drawStyle": "line",
+            "fillOpacity": 10,
             "gradientMode": "none",
             "hideFrom": {
               "legend": false,
@@ -2325,12 +2325,12 @@
             "lineStyle": {
               "fill": "solid"
             },
-            "lineWidth": 0,
+            "lineWidth": 1,
             "pointSize": 1,
             "scaleDistribution": {
               "type": "linear"
             },
-            "showPoints": "auto",
+            "showPoints": "never",
             "spanNulls": false,
             "stacking": {
               "group": "A",
@@ -2340,17 +2340,34 @@
               "mode": "dashed"
             }
           },
+          "decimals": 1,
           "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": -505
+              },
+              {
                 "color": "green",
-                "value": 0
+                "value": -250
+              },
+              {
+                "color": "yellow",
+                "value": 250
+              },
+              {
+                "color": "red",
+                "value": 505
               }
             ]
           },
-          "unit": "short"
+          "unit": "ms"
         },
         "overrides": [
           {{ template "validator_overrides" . }}
@@ -2366,11 +2383,10 @@
       "options": {
         "legend": {
           "calcs": [
+            "mean",
             "min",
             "max",
-            "mean",
-            "sum",
-            "diff"
+            "lastNotNull"
           ],
           "displayMode": "table",
           "placement": "bottom",
@@ -2422,7 +2438,7 @@
             [
               {
                 "params": [
-                  "std_dev_distance"
+                  "median_offset"
                 ],
                 "type": "field"
               },
@@ -2453,7 +2469,7 @@
           ]
         }
       ],
-      "title": "[Validator Perf] StdDev per Validator Sig Timestamp",
+      "title": "[Validator Perf] Validator Clock Offset vs Commit Median (ms)",
       "type": "timeseries"
     },
     {
@@ -3767,6 +3783,261 @@
         }
       ],
       "title": "Median Block Time per Proposer",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": {{ json .DatasourceUID }}
+      },
+      "description": "Per-validator count of precommits exceeding CometBFT PBTS default Precision (±505ms vs stake-weighted commit median) or hitting BFT Time's +1ms lower clamp (clock behind previous block time). Any non-zero validator here is at risk under PBTS.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": true,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisWidth": 0,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineStyle": {
+              "fill": "solid"
+            },
+            "lineWidth": 0,
+            "pointSize": 1,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": [
+          {{ template "validator_overrides" . }},
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "clamped_+1ms_total"
+            },
+            "properties": [
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 69
+      },
+      "id": 56,
+      "options": {
+        "legend": {
+          "calcs": [
+            "sum",
+            "max",
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "sortBy": "Total",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "12.1.0",
+      "targets": [
+        {
+          "alias": "$tag_validator",
+          "datasource": {
+            "type": "influxdb",
+            "uid": {{ json .DatasourceUID }}
+          },
+          "groupBy": [
+            {
+              "params": [
+                "$Interval"
+              ],
+              "type": "time"
+            },
+            {
+              "params": [
+                "validator::tag"
+              ],
+              "type": "tag"
+            },
+            {
+              "params": [
+                "none"
+              ],
+              "type": "fill"
+            }
+          ],
+          "hide": false,
+          "measurement": "coremon_validator_report",
+          "orderByTime": "ASC",
+          "policy": "default",
+          "refId": "A",
+          "resultFormat": "time_series",
+          "select": [
+            [
+              {
+                "params": [
+                  "pbts_drift_exceeded"
+                ],
+                "type": "field"
+              },
+              {
+                "params": [],
+                "type": "sum"
+              }
+            ]
+          ],
+          "tags": [
+            {
+              "key": "chain_id::tag",
+              "operator": "=~",
+              "value": "/^$ChainID$/"
+            },
+            {
+              "condition": "AND",
+              "key": "validator::tag",
+              "operator": "=~",
+              "value": "/^$Validators$/"
+            },
+            {
+              "condition": "AND",
+              "key": "proposer::tag",
+              "operator": "=~",
+              "value": "/^$Proposers$/"
+            }
+          ]
+        },
+        {
+          "alias": "clamped_+1ms_total",
+          "datasource": {
+            "type": "influxdb",
+            "uid": {{ json .DatasourceUID }}
+          },
+          "groupBy": [
+            {
+              "params": [
+                "$Interval"
+              ],
+              "type": "time"
+            },
+            {
+              "params": [
+                "none"
+              ],
+              "type": "fill"
+            }
+          ],
+          "hide": false,
+          "measurement": "coremon_block_report",
+          "orderByTime": "ASC",
+          "policy": "default",
+          "refId": "B",
+          "resultFormat": "time_series",
+          "select": [
+            [
+              {
+                "params": [
+                  "commit_clamped_count"
+                ],
+                "type": "field"
+              },
+              {
+                "params": [],
+                "type": "sum"
+              }
+            ]
+          ],
+          "tags": [
+            {
+              "key": "chain_id::tag",
+              "operator": "=~",
+              "value": "/^$ChainID$/"
+            },
+            {
+              "condition": "AND",
+              "key": "proposer::tag",
+              "operator": "=~",
+              "value": "/^$Proposers$/"
+            }
+          ]
+        }
+      ],
+      "title": "[Validator Perf] PBTS Clock Violations (|Offset| > 505ms / Clamped +1ms)",
       "type": "timeseries"
     },
     {

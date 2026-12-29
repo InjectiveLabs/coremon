@@ -1172,29 +1172,34 @@ func TestLastCommitMetrics(t *testing.T) {
 			},
 			want: map[string]LastCommitMetricsPerValidator{
 				"76616C31": {
-					Timestamp:      baseTime,
-					IsProposer:     true,
-					Status:         bfttypes.BlockIDFlagCommit,
-					RelativeDelay:  0,
-					StdDevDistance: -3,
-					ProposerDelay:  ptr(time.Duration(-1 * time.Second)),
-					ReactionTime:   0,
+					Timestamp:         baseTime,
+					IsProposer:        true,
+					Status:            bfttypes.BlockIDFlagCommit,
+					RelativeDelay:     0,
+					MedianOffset:      -1 * time.Second,
+					PBTSDriftExceeded: true,
+					StdDevDistance:    -1000.0 / 1482.6,
+					ProposerDelay:     ptr(time.Duration(-1 * time.Second)),
+					ReactionTime:      0,
 				},
 				"76616C32": {
 					Timestamp:      baseTime.Add(1 * time.Second),
 					Status:         bfttypes.BlockIDFlagCommit,
 					AbsoluteDelay:  1 * time.Second,
 					RelativeDelay:  1 * time.Second,
-					StdDevDistance: -1,
+					MedianOffset:   0,
+					StdDevDistance: 0,
 					ReactionTime:   0,
 				},
 				"76616C33": {
-					Timestamp:      baseTime.Add(2 * time.Second),
-					Status:         bfttypes.BlockIDFlagCommit,
-					AbsoluteDelay:  2 * time.Second,
-					RelativeDelay:  2 * time.Second,
-					StdDevDistance: 1,
-					ReactionTime:   1 * time.Second,
+					Timestamp:         baseTime.Add(2 * time.Second),
+					Status:            bfttypes.BlockIDFlagCommit,
+					AbsoluteDelay:     2 * time.Second,
+					RelativeDelay:     2 * time.Second,
+					MedianOffset:      1 * time.Second,
+					PBTSDriftExceeded: true,
+					StdDevDistance:    1000.0 / 1482.6,
+					ReactionTime:      1 * time.Second,
 				},
 			},
 		},
@@ -1236,24 +1241,29 @@ func TestLastCommitMetrics(t *testing.T) {
 					Status:         bfttypes.BlockIDFlagCommit,
 					AbsoluteDelay:  1 * time.Second,
 					RelativeDelay:  1 * time.Second,
-					StdDevDistance: -1,
+					MedianOffset:   0,
+					StdDevDistance: 0,
 					ProposerDelay:  ptr(time.Duration(1 * time.Second)),
 					ReactionTime:   0,
 				},
 				"76616C32": {
-					Timestamp:      baseTime,
-					Status:         bfttypes.BlockIDFlagCommit,
-					RelativeDelay:  0,
-					StdDevDistance: -3,
-					ReactionTime:   0,
+					Timestamp:         baseTime,
+					Status:            bfttypes.BlockIDFlagCommit,
+					RelativeDelay:     0,
+					MedianOffset:      -1 * time.Second,
+					PBTSDriftExceeded: true,
+					StdDevDistance:    -1000.0 / 1482.6,
+					ReactionTime:      0,
 				},
 				"76616C33": {
-					Timestamp:      baseTime.Add(2 * time.Second),
-					Status:         bfttypes.BlockIDFlagCommit,
-					AbsoluteDelay:  2 * time.Second,
-					RelativeDelay:  2 * time.Second,
-					StdDevDistance: 1,
-					ReactionTime:   2 * time.Second,
+					Timestamp:         baseTime.Add(2 * time.Second),
+					Status:            bfttypes.BlockIDFlagCommit,
+					AbsoluteDelay:     2 * time.Second,
+					RelativeDelay:     2 * time.Second,
+					MedianOffset:      1 * time.Second,
+					PBTSDriftExceeded: true,
+					StdDevDistance:    1000.0 / 1482.6,
+					ReactionTime:      2 * time.Second,
 				},
 			},
 		},
@@ -1266,6 +1276,278 @@ func TestLastCommitMetrics(t *testing.T) {
 			require.Equal(t, tt.want, got, "[idx %04d] want: %v, got: %v", idx, tt.want, got)
 		})
 	}
+}
+
+func TestComputeWeightedMedianSigTime(t *testing.T) {
+	base := time.Date(2026, time.December, 29, 12, 0, 0, 0, time.UTC)
+
+	t.Run("stake weighted median respects voting power", func(t *testing.T) {
+		sigs := []ValidtatorSigSortable{
+			{Timestamp: base.Add(-2 * time.Second), Address: "A"},
+			{Timestamp: base, Address: "B"},
+			{Timestamp: base.Add(10 * time.Millisecond), Address: "C"},
+		}
+		powers := map[string]ActiveSetValidator{
+			"A": {Address: "A", Shares: 10},
+			"B": {Address: "B", Shares: 60},
+			"C": {Address: "C", Shares: 30},
+		}
+		got := computeWeightedMedianSigTime(sigs, powers)
+		require.Equal(t, base, got)
+	})
+
+	t.Run("strict majority crossing ignores half-weight outlier", func(t *testing.T) {
+		sigs := []ValidtatorSigSortable{
+			{Timestamp: base.Add(-24 * time.Hour), Address: "FAULTY"},
+			{Timestamp: base, Address: "HONEST1"},
+			{Timestamp: base.Add(5 * time.Millisecond), Address: "HONEST2"},
+		}
+		powers := map[string]ActiveSetValidator{
+			"FAULTY":  {Address: "FAULTY", Shares: 1},
+			"HONEST1": {Address: "HONEST1", Shares: 1},
+			"HONEST2": {Address: "HONEST2", Shares: 1},
+		}
+		// Total power 3, half=1; FAULTY has cum=1 which is NOT > 1, so HONEST1 (cum=2 > 1) wins.
+		got := computeWeightedMedianSigTime(sigs, powers)
+		require.Equal(t, base, got)
+	})
+
+	t.Run("chronological sort handles year 2611 UnixNano overflow safely", func(t *testing.T) {
+		farFuture := time.Date(2611, time.June, 1, 0, 0, 0, 0, time.UTC)
+		farPast := time.Date(1442, time.June, 1, 0, 0, 0, 0, time.UTC)
+		block := &bfttypes.Block{
+			LastCommit: &bfttypes.Commit{
+				Signatures: []bfttypes.CommitSig{
+					{Timestamp: farFuture, ValidatorAddress: []byte("atk1"), BlockIDFlag: bfttypes.BlockIDFlagCommit},
+					{Timestamp: base, ValidatorAddress: []byte("hon1"), BlockIDFlag: bfttypes.BlockIDFlagCommit},
+					{Timestamp: base.Add(5 * time.Millisecond), ValidatorAddress: []byte("hon2"), BlockIDFlag: bfttypes.BlockIDFlagCommit},
+					{Timestamp: base.Add(10 * time.Millisecond), ValidatorAddress: []byte("hon3"), BlockIDFlag: bfttypes.BlockIDFlagCommit},
+					{Timestamp: farPast, ValidatorAddress: []byte("atk2"), BlockIDFlag: bfttypes.BlockIDFlagCommit},
+				},
+			},
+		}
+		sorted := computeSortedValidatorSigs(block)
+		require.Equal(t, farPast, sorted[0].Timestamp)
+		require.Equal(t, farFuture, sorted[len(sorted)-1].Timestamp)
+
+		got := computeWeightedMedianSigTime(sorted, nil)
+		require.Equal(t, base.Add(5*time.Millisecond), got)
+	})
+}
+
+func TestLastCommitMetricsWithSummary_PBTSAnalysis(t *testing.T) {
+	prevTime := time.Date(2026, time.December, 29, 12, 0, 0, 0, time.UTC)
+	medianTime := prevTime.Add(600 * time.Millisecond)
+
+	t.Run("outlier resistant offsets, clamp detection, and nil exclusion", func(t *testing.T) {
+		block := &bfttypes.Block{
+			Header: bfttypes.Header{
+				Height:          101,
+				Time:            medianTime,
+				ProposerAddress: []byte("val1"),
+			},
+			LastCommit: &bfttypes.Commit{
+				Signatures: []bfttypes.CommitSig{
+					// Slow clock clamped at prevBlockTime + 1ms (-599ms vs median)
+					{Timestamp: prevTime.Add(1 * time.Millisecond), ValidatorAddress: []byte("slow"), BlockIDFlag: bfttypes.BlockIDFlagCommit},
+					// Honest cluster tightly around medianTime
+					{Timestamp: medianTime.Add(-10 * time.Millisecond), ValidatorAddress: []byte("val1"), BlockIDFlag: bfttypes.BlockIDFlagCommit},
+					{Timestamp: medianTime, ValidatorAddress: []byte("val2"), BlockIDFlag: bfttypes.BlockIDFlagCommit},
+					{Timestamp: medianTime.Add(10 * time.Millisecond), ValidatorAddress: []byte("val3"), BlockIDFlag: bfttypes.BlockIDFlagCommit},
+					{Timestamp: medianTime.Add(20 * time.Millisecond), ValidatorAddress: []byte("val4"), BlockIDFlag: bfttypes.BlockIDFlagCommit},
+					// Fast clock (+10s outlier)
+					{Timestamp: medianTime.Add(10 * time.Second), ValidatorAddress: []byte("fast"), BlockIDFlag: bfttypes.BlockIDFlagCommit},
+					// Nil precommit must not produce timing offsets or skew median
+					{Timestamp: medianTime.Add(30 * time.Second), ValidatorAddress: []byte("nilv"), BlockIDFlag: bfttypes.BlockIDFlagNil},
+				},
+			},
+		}
+
+		hexAddr := func(s string) string { return fmt.Sprintf("%X", []byte(s)) }
+		activeSet := map[string]ActiveSetValidator{
+			hexAddr("slow"): {Address: hexAddr("slow"), Shares: 100},
+			hexAddr("val1"): {Address: hexAddr("val1"), Shares: 1000},
+			hexAddr("val2"): {Address: hexAddr("val2"), Shares: 1100},
+			hexAddr("val3"): {Address: hexAddr("val3"), Shares: 1000},
+			hexAddr("val4"): {Address: hexAddr("val4"), Shares: 1000},
+			hexAddr("fast"): {Address: hexAddr("fast"), Shares: 100},
+			hexAddr("nilv"): {Address: hexAddr("nilv"), Shares: 100},
+			hexAddr("absn"): {Address: hexAddr("absn"), Shares: 100},
+		}
+
+		perVal, summary := lastCommitMetricsWithSummary(block, prevTime, activeSet, activeSet)
+
+		require.Equal(t, 6, summary.CommitCount)
+		require.Equal(t, medianTime, summary.WeightedMedianTime)
+		require.Equal(t, -599*time.Millisecond, summary.MinMedianOffset)
+		require.Equal(t, 10*time.Second, summary.MaxMedianOffset)
+		require.Equal(t, time.Duration(0), summary.BlockTimeVsMedian)
+		require.Equal(t, 1, summary.ClampedCount)
+		require.Equal(t, 2, summary.PBTSDriftExceededCount)
+
+		// Clamped slow validator
+		slowM := perVal[hexAddr("slow")]
+		require.True(t, slowM.ClockClamped)
+		require.True(t, slowM.PBTSDriftExceeded)
+		require.Equal(t, -599*time.Millisecond, slowM.MedianOffset)
+		require.Less(t, slowM.StdDevDistance, -10.0)
+
+		// Fast +10s validator clearly flagged without drowning honest cluster
+		fastM := perVal[hexAddr("fast")]
+		require.False(t, fastM.ClockClamped)
+		require.True(t, fastM.PBTSDriftExceeded)
+		require.Equal(t, 10*time.Second, fastM.MedianOffset)
+		require.Greater(t, fastM.StdDevDistance, 100.0)
+
+		// Honest validators stay near zero offset and small Z-score despite +10s outlier
+		val2M := perVal[hexAddr("val2")]
+		require.False(t, val2M.ClockClamped)
+		require.False(t, val2M.PBTSDriftExceeded)
+		require.Equal(t, time.Duration(0), val2M.MedianOffset)
+		require.Equal(t, 0.0, val2M.StdDevDistance)
+
+		// Nil validator has status only, no timing fields
+		nilM := perVal[hexAddr("nilv")]
+		require.Equal(t, bfttypes.BlockIDFlagNil, nilM.Status)
+		require.Equal(t, time.Duration(0), nilM.MedianOffset)
+		require.Equal(t, 0.0, nilM.StdDevDistance)
+		require.False(t, nilM.ClockClamped)
+		require.False(t, nilM.PBTSDriftExceeded)
+
+		// Absent validator recorded as absent
+		require.Equal(t, bfttypes.BlockIDFlagAbsent, perVal[hexAddr("absn")].Status)
+	})
+
+	t.Run("tight sub-millisecond cluster does not explode Z-scores", func(t *testing.T) {
+		// Regression test for testnet behavior where 4 co-located validators within 2.5ms
+		// previously produced std_dev_distance < -1600.
+		block := &bfttypes.Block{
+			Header: bfttypes.Header{
+				Height:          200,
+				Time:            medianTime,
+				ProposerAddress: []byte("tval1"),
+			},
+			LastCommit: &bfttypes.Commit{
+				Signatures: []bfttypes.CommitSig{
+					{Timestamp: medianTime.Add(-2500 * time.Microsecond), ValidatorAddress: []byte("tval1"), BlockIDFlag: bfttypes.BlockIDFlagCommit},
+					{Timestamp: medianTime, ValidatorAddress: []byte("tval2"), BlockIDFlag: bfttypes.BlockIDFlagCommit},
+					{Timestamp: medianTime.Add(1 * time.Microsecond), ValidatorAddress: []byte("tval3"), BlockIDFlag: bfttypes.BlockIDFlagCommit},
+					{Timestamp: medianTime.Add(2 * time.Microsecond), ValidatorAddress: []byte("tval4"), BlockIDFlag: bfttypes.BlockIDFlagCommit},
+				},
+			},
+		}
+
+		perVal, summary := lastCommitMetricsWithSummary(block, prevTime, nil, nil)
+		require.Equal(t, 0, summary.PBTSDriftExceededCount)
+		for _, m := range perVal {
+			require.InDelta(t, 0.0, m.StdDevDistance, 3.0, "Z-score must stay bounded for tight clusters")
+		}
+	})
+}
+
+func TestNewBlockHandlerWithMetricsReportsValidatorTimestampMetrics(t *testing.T) {
+	logger := log.WithField("test", true)
+	writeAPI := &captureWriteAPI{}
+	handler := NewBlockHandlerWithMetrics(logger, "injective-1", writeAPI, NewRFQConfig(DefaultRFQContracts, DefaultRFQProxyContracts))
+
+	prevTime := time.Date(2026, time.December, 29, 12, 0, 0, 0, time.UTC)
+	medianTime := prevTime.Add(600 * time.Millisecond)
+
+	valSlow := bfttypes.Address([]byte("slow"))
+	valMid := bfttypes.Address([]byte("mid1"))
+	valFast := bfttypes.Address([]byte("fast"))
+	valNil := bfttypes.Address([]byte("nil1"))
+
+	activeVals := []*bfttypes.Validator{
+		{Address: valSlow, VotingPower: 100},
+		{Address: valMid, VotingPower: 1000},
+		{Address: valFast, VotingPower: 100},
+		{Address: valNil, VotingPower: 100},
+	}
+
+	err := handler(
+		NewBlockData{
+			Block: &bfttypes.Block{
+				Header: bfttypes.Header{
+					Height: 10,
+					Time:   prevTime,
+				},
+				LastCommit: &bfttypes.Commit{},
+			},
+			BlockResults: &ctypes.ResultBlockResults{},
+			ActiveSet:    activeVals,
+		},
+		NewBlockData{
+			Block: &bfttypes.Block{
+				Header: bfttypes.Header{
+					Height:          11,
+					Time:            medianTime,
+					ProposerAddress: valMid,
+				},
+				LastCommit: &bfttypes.Commit{
+					Signatures: []bfttypes.CommitSig{
+						{Timestamp: prevTime.Add(1 * time.Millisecond), ValidatorAddress: valSlow, BlockIDFlag: bfttypes.BlockIDFlagCommit},
+						{Timestamp: medianTime, ValidatorAddress: valMid, BlockIDFlag: bfttypes.BlockIDFlagCommit},
+						{Timestamp: medianTime.Add(800 * time.Millisecond), ValidatorAddress: valFast, BlockIDFlag: bfttypes.BlockIDFlagCommit},
+						{Timestamp: medianTime.Add(5 * time.Second), ValidatorAddress: valNil, BlockIDFlag: bfttypes.BlockIDFlagNil},
+					},
+				},
+			},
+			BlockResults: &ctypes.ResultBlockResults{},
+			ActiveSet:    activeVals,
+		},
+	)
+	require.NoError(t, err)
+
+	// Verify block report summary fields
+	blockReport := requirePoint(t, writeAPI.points, "coremon_block_report")
+	require.InDelta(t, -599.0, pointField(t, blockReport, "commit_offset_min"), 0.001)
+	require.InDelta(t, 800.0, pointField(t, blockReport, "commit_offset_max"), 0.001)
+	require.InDelta(t, 0.0, pointField(t, blockReport, "block_time_vs_commit_median"), 0.001)
+	require.Equal(t, int64(1), pointField(t, blockReport, "commit_clamped_count"))
+	require.Equal(t, int64(2), pointField(t, blockReport, "pbts_drift_exceeded_count"))
+
+	// Verify per-validator points
+	valPoints := make(map[string]*influxwrite.Point)
+	for _, pt := range writeAPI.points {
+		if pt.Name() == "coremon_validator_report" {
+			valPoints[pointTag(t, pt, "validator")] = pt
+		}
+	}
+
+	slowPt := valPoints[valSlow.String()]
+	require.NotNil(t, slowPt)
+	require.InDelta(t, -599.0, pointField(t, slowPt, "median_offset"), 0.001)
+	require.Equal(t, int64(1), pointField(t, slowPt, "clock_clamped"))
+	require.Equal(t, int64(1), pointField(t, slowPt, "pbts_drift_exceeded"))
+
+	midPt := valPoints[valMid.String()]
+	require.NotNil(t, midPt)
+	require.InDelta(t, 0.0, pointField(t, midPt, "median_offset"), 0.001)
+	require.False(t, hasPointField(midPt, "clock_clamped"))
+	require.False(t, hasPointField(midPt, "pbts_drift_exceeded"))
+
+	fastPt := valPoints[valFast.String()]
+	require.NotNil(t, fastPt)
+	require.InDelta(t, 800.0, pointField(t, fastPt, "median_offset"), 0.001)
+	require.False(t, hasPointField(fastPt, "clock_clamped"))
+	require.Equal(t, int64(1), pointField(t, fastPt, "pbts_drift_exceeded"))
+
+	nilPt := valPoints[valNil.String()]
+	require.NotNil(t, nilPt)
+	require.Equal(t, int64(1), pointField(t, nilPt, "sig_skipped"))
+	require.False(t, hasPointField(nilPt, "median_offset"))
+	require.False(t, hasPointField(nilPt, "abs_delay"))
+	require.False(t, hasPointField(nilPt, "std_dev_distance"))
+}
+
+func hasPointField(point *influxwrite.Point, key string) bool {
+	for _, field := range point.FieldList() {
+		if field.Key == key {
+			return true
+		}
+	}
+	return false
 }
 
 // Helper function to create duration pointer
