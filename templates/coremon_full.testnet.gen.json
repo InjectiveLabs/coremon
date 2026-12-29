@@ -11579,7 +11579,7 @@
         "x": 0,
         "y": 39
       },
-      "id": 56,
+      "id": 57,
       "panels": [],
       "title": "RFQ",
       "type": "row"
@@ -11631,7 +11631,7 @@
         "x": 0,
         "y": 40
       },
-      "id": 57,
+      "id": 58,
       "options": {
         "legend": {
           "calcs": [
@@ -11736,7 +11736,7 @@
         "x": 8,
         "y": 40
       },
-      "id": 58,
+      "id": 59,
       "options": {
         "legend": {
           "calcs": [
@@ -11841,7 +11841,7 @@
         "x": 16,
         "y": 40
       },
-      "id": 59,
+      "id": 60,
       "options": {
         "legend": {
           "calcs": [
@@ -11945,7 +11945,7 @@
         "x": 0,
         "y": 49
       },
-      "id": 60,
+      "id": 61,
       "options": {
         "legend": {
           "calcs": [
@@ -12038,7 +12038,7 @@
         "x": 8,
         "y": 49
       },
-      "id": 61,
+      "id": 62,
       "options": {
         "legend": {
           "calcs": [
@@ -12131,7 +12131,7 @@
         "x": 16,
         "y": 49
       },
-      "id": 62,
+      "id": 63,
       "options": {
         "legend": {
           "calcs": [
@@ -12273,7 +12273,7 @@
         "x": 0,
         "y": 57
       },
-      "id": 63,
+      "id": 64,
       "options": {
         "legend": {
           "calcs": [
@@ -12392,7 +12392,7 @@
         "x": 12,
         "y": 57
       },
-      "id": 64,
+      "id": 65,
       "options": {
         "legend": {
           "displayMode": "list",
@@ -12489,7 +12489,7 @@
         "x": 0,
         "y": 66
       },
-      "id": 65,
+      "id": 66,
       "options": {
         "legend": {
           "calcs": [
@@ -12583,7 +12583,7 @@
         "x": 12,
         "y": 66
       },
-      "id": 66,
+      "id": 67,
       "options": {
         "legend": {
           "calcs": [
@@ -22484,7 +22484,7 @@
         "x": 0,
         "y": 75
       },
-      "id": 67,
+      "id": 68,
       "options": {
         "legend": {
           "calcs": [
@@ -32372,7 +32372,7 @@
         "x": 12,
         "y": 75
       },
-      "id": 68,
+      "id": 69,
       "options": {
         "legend": {
           "calcs": [
@@ -32425,7 +32425,7 @@
         "type": "influxdb",
         "uid": "coremon-testnet-influxdb"
       },
-      "description": "Sum all missed rounds and group by block proposer. \nShows that the biggest contributor to potential round issues is the block contents that can't be processed in time, no matter which proposer it was.",
+      "description": "Signed difference (ms) between each validator's precommit timestamp and the stake-weighted commit median. Negative = clock behind network; positive = clock ahead or slow signing. Dashed thresholds mark CometBFT PBTS default Precision (±505ms).",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -32433,16 +32433,16 @@
           },
           "custom": {
             "axisBorderShow": false,
-            "axisCenteredZero": false,
+            "axisCenteredZero": true,
             "axisColorMode": "text",
             "axisLabel": "",
             "axisPlacement": "auto",
-            "axisSoftMax": 3,
-            "axisSoftMin": -3,
+            "axisSoftMax": 550,
+            "axisSoftMin": -550,
             "barAlignment": 0,
             "barWidthFactor": 0.6,
-            "drawStyle": "bars",
-            "fillOpacity": 52,
+            "drawStyle": "line",
+            "fillOpacity": 10,
             "gradientMode": "none",
             "hideFrom": {
               "legend": false,
@@ -32454,12 +32454,12 @@
             "lineStyle": {
               "fill": "solid"
             },
-            "lineWidth": 0,
+            "lineWidth": 1,
             "pointSize": 1,
             "scaleDistribution": {
               "type": "linear"
             },
-            "showPoints": "auto",
+            "showPoints": "never",
             "spanNulls": false,
             "stacking": {
               "group": "A",
@@ -32469,28 +32469,69 @@
               "mode": "dashed"
             }
           },
+          "decimals": 1,
           "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": -505
+              },
+              {
                 "color": "green",
-                "value": 0
+                "value": -250
+              },
+              {
+                "color": "yellow",
+                "value": 250
+              },
+              {
+                "color": "red",
+                "value": 505
               }
             ]
           },
-          "unit": "short"
+          "unit": "ms"
         },
         "overrides": [
           {
             "matcher": {
               "id": "byName",
-              "options": "3391E35B61004E03BEB88FA1DAB4444B913BD7BE"
+              "options": "9D28A853DFED471CFCB7547CB277635B69CD6050"
             },
             "properties": [
               {
                 "id": "displayName",
-                "value": "InjectiveNode0 (190068.01B)"
+                "value": "InjectiveNode6 (6000.00B)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "5CF82288F808F790C997663FD32F641CBAA55E73"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "InjectiveNode4 (6000.00B)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "6EE51F166591630B0A84CAD382A113FA4F24C611"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "InjectiveNode5 (6000.00B)"
               }
             ]
           },
@@ -32502,31 +32543,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "InjectiveNode3 (190015.33B)"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "39B51761D4BC8DF4D234FA2750114F2647EDEDE0"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "InjectiveNode1 (180356.68B)"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "36FF1CB8B136E4BE26827071F2C842986EBCC5F7"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "InjectiveNode2 (180177.32B)"
+                "value": "InjectiveNode3 (5757.46B)"
               }
             ]
           }
@@ -32542,11 +32559,10 @@
       "options": {
         "legend": {
           "calcs": [
+            "mean",
             "min",
             "max",
-            "mean",
-            "sum",
-            "diff"
+            "lastNotNull"
           ],
           "displayMode": "table",
           "placement": "bottom",
@@ -32598,7 +32614,7 @@
             [
               {
                 "params": [
-                  "std_dev_distance"
+                  "median_offset"
                 ],
                 "type": "field"
               },
@@ -32629,7 +32645,7 @@
           ]
         }
       ],
-      "title": "[Validator Perf] StdDev per Validator Sig Timestamp",
+      "title": "[Validator Perf] Validator Clock Offset vs Commit Median (ms)",
       "type": "timeseries"
     },
     {
@@ -33047,12 +33063,36 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "3391E35B61004E03BEB88FA1DAB4444B913BD7BE"
+              "options": "9D28A853DFED471CFCB7547CB277635B69CD6050"
             },
             "properties": [
               {
                 "id": "displayName",
-                "value": "InjectiveNode0 (190068.01B)"
+                "value": "InjectiveNode6 (6000.00B)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "5CF82288F808F790C997663FD32F641CBAA55E73"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "InjectiveNode4 (6000.00B)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "6EE51F166591630B0A84CAD382A113FA4F24C611"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "InjectiveNode5 (6000.00B)"
               }
             ]
           },
@@ -33064,31 +33104,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "InjectiveNode3 (190015.33B)"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "39B51761D4BC8DF4D234FA2750114F2647EDEDE0"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "InjectiveNode1 (180356.68B)"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "36FF1CB8B136E4BE26827071F2C842986EBCC5F7"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "InjectiveNode2 (180177.32B)"
+                "value": "InjectiveNode3 (5757.46B)"
               }
             ]
           },
@@ -33580,12 +33596,36 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "3391E35B61004E03BEB88FA1DAB4444B913BD7BE"
+              "options": "9D28A853DFED471CFCB7547CB277635B69CD6050"
             },
             "properties": [
               {
                 "id": "displayName",
-                "value": "InjectiveNode0 (190068.01B)"
+                "value": "InjectiveNode6 (6000.00B)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "5CF82288F808F790C997663FD32F641CBAA55E73"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "InjectiveNode4 (6000.00B)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "6EE51F166591630B0A84CAD382A113FA4F24C611"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "InjectiveNode5 (6000.00B)"
               }
             ]
           },
@@ -33597,31 +33637,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "InjectiveNode3 (190015.33B)"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "39B51761D4BC8DF4D234FA2750114F2647EDEDE0"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "InjectiveNode1 (180356.68B)"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "36FF1CB8B136E4BE26827071F2C842986EBCC5F7"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "InjectiveNode2 (180177.32B)"
+                "value": "InjectiveNode3 (5757.46B)"
               }
             ]
           }
@@ -33781,12 +33797,36 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "3391E35B61004E03BEB88FA1DAB4444B913BD7BE"
+              "options": "9D28A853DFED471CFCB7547CB277635B69CD6050"
             },
             "properties": [
               {
                 "id": "displayName",
-                "value": "InjectiveNode0 (190068.01B)"
+                "value": "InjectiveNode6 (6000.00B)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "5CF82288F808F790C997663FD32F641CBAA55E73"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "InjectiveNode4 (6000.00B)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "6EE51F166591630B0A84CAD382A113FA4F24C611"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "InjectiveNode5 (6000.00B)"
               }
             ]
           },
@@ -33798,31 +33838,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "InjectiveNode3 (190015.33B)"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "39B51761D4BC8DF4D234FA2750114F2647EDEDE0"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "InjectiveNode1 (180356.68B)"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "36FF1CB8B136E4BE26827071F2C842986EBCC5F7"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "InjectiveNode2 (180177.32B)"
+                "value": "InjectiveNode3 (5757.46B)"
               }
             ]
           }
@@ -33993,12 +34009,36 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "3391E35B61004E03BEB88FA1DAB4444B913BD7BE"
+              "options": "9D28A853DFED471CFCB7547CB277635B69CD6050"
             },
             "properties": [
               {
                 "id": "displayName",
-                "value": "InjectiveNode0 (190068.01B)"
+                "value": "InjectiveNode6 (6000.00B)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "5CF82288F808F790C997663FD32F641CBAA55E73"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "InjectiveNode4 (6000.00B)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "6EE51F166591630B0A84CAD382A113FA4F24C611"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "InjectiveNode5 (6000.00B)"
               }
             ]
           },
@@ -34010,31 +34050,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "InjectiveNode3 (190015.33B)"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "39B51761D4BC8DF4D234FA2750114F2647EDEDE0"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "InjectiveNode1 (180356.68B)"
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "36FF1CB8B136E4BE26827071F2C842986EBCC5F7"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "InjectiveNode2 (180177.32B)"
+                "value": "InjectiveNode3 (5757.46B)"
               }
             ]
           }
@@ -34131,6 +34147,308 @@
         }
       ],
       "title": "Median Block Time per Proposer",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "influxdb",
+        "uid": "coremon-testnet-influxdb"
+      },
+      "description": "Per-validator count of precommits exceeding CometBFT PBTS default Precision (±505ms vs stake-weighted commit median) or hitting BFT Time's +1ms lower clamp (clock behind previous block time). Any non-zero validator here is at risk under PBTS.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": true,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "axisWidth": 0,
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineStyle": {
+              "fill": "solid"
+            },
+            "lineWidth": 0,
+            "pointSize": 1,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "normal"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "9D28A853DFED471CFCB7547CB277635B69CD6050"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "InjectiveNode6 (6000.00B)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "5CF82288F808F790C997663FD32F641CBAA55E73"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "InjectiveNode4 (6000.00B)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "6EE51F166591630B0A84CAD382A113FA4F24C611"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "InjectiveNode5 (6000.00B)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "CBC72D2784292744BB653558ED14C4E33D614B67"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "InjectiveNode3 (5757.46B)"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "clamped_+1ms_total"
+            },
+            "properties": [
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.stacking",
+                "value": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 113
+      },
+      "id": 56,
+      "options": {
+        "legend": {
+          "calcs": [
+            "sum",
+            "max",
+            "lastNotNull"
+          ],
+          "displayMode": "table",
+          "placement": "bottom",
+          "showLegend": true,
+          "sortBy": "Total",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "12.1.0",
+      "targets": [
+        {
+          "alias": "$tag_validator",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "coremon-testnet-influxdb"
+          },
+          "groupBy": [
+            {
+              "params": [
+                "$Interval"
+              ],
+              "type": "time"
+            },
+            {
+              "params": [
+                "validator::tag"
+              ],
+              "type": "tag"
+            },
+            {
+              "params": [
+                "none"
+              ],
+              "type": "fill"
+            }
+          ],
+          "hide": false,
+          "measurement": "coremon_validator_report",
+          "orderByTime": "ASC",
+          "policy": "default",
+          "refId": "A",
+          "resultFormat": "time_series",
+          "select": [
+            [
+              {
+                "params": [
+                  "pbts_drift_exceeded"
+                ],
+                "type": "field"
+              },
+              {
+                "params": [],
+                "type": "sum"
+              }
+            ]
+          ],
+          "tags": [
+            {
+              "key": "chain_id::tag",
+              "operator": "=~",
+              "value": "/^$ChainID$/"
+            },
+            {
+              "condition": "AND",
+              "key": "validator::tag",
+              "operator": "=~",
+              "value": "/^$Validators$/"
+            },
+            {
+              "condition": "AND",
+              "key": "proposer::tag",
+              "operator": "=~",
+              "value": "/^$Proposers$/"
+            }
+          ]
+        },
+        {
+          "alias": "clamped_+1ms_total",
+          "datasource": {
+            "type": "influxdb",
+            "uid": "coremon-testnet-influxdb"
+          },
+          "groupBy": [
+            {
+              "params": [
+                "$Interval"
+              ],
+              "type": "time"
+            },
+            {
+              "params": [
+                "none"
+              ],
+              "type": "fill"
+            }
+          ],
+          "hide": false,
+          "measurement": "coremon_block_report",
+          "orderByTime": "ASC",
+          "policy": "default",
+          "refId": "B",
+          "resultFormat": "time_series",
+          "select": [
+            [
+              {
+                "params": [
+                  "commit_clamped_count"
+                ],
+                "type": "field"
+              },
+              {
+                "params": [],
+                "type": "sum"
+              }
+            ]
+          ],
+          "tags": [
+            {
+              "key": "chain_id::tag",
+              "operator": "=~",
+              "value": "/^$ChainID$/"
+            },
+            {
+              "condition": "AND",
+              "key": "proposer::tag",
+              "operator": "=~",
+              "value": "/^$Proposers$/"
+            }
+          ]
+        }
+      ],
+      "title": "[Validator Perf] PBTS Clock Violations (|Offset| \u003e 505ms / Clamped +1ms)",
       "type": "timeseries"
     },
     {
@@ -57802,12 +58120,36 @@
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "3391E35B61004E03BEB88FA1DAB4444B913BD7BE"
+                  "options": "9D28A853DFED471CFCB7547CB277635B69CD6050"
                 },
                 "properties": [
                   {
                     "id": "displayName",
-                    "value": "InjectiveNode0 (190068.01B)"
+                    "value": "InjectiveNode6 (6000.00B)"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "5CF82288F808F790C997663FD32F641CBAA55E73"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "InjectiveNode4 (6000.00B)"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "6EE51F166591630B0A84CAD382A113FA4F24C611"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "InjectiveNode5 (6000.00B)"
                   }
                 ]
               },
@@ -57819,31 +58161,7 @@
                 "properties": [
                   {
                     "id": "displayName",
-                    "value": "InjectiveNode3 (190015.33B)"
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "39B51761D4BC8DF4D234FA2750114F2647EDEDE0"
-                },
-                "properties": [
-                  {
-                    "id": "displayName",
-                    "value": "InjectiveNode1 (180356.68B)"
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "36FF1CB8B136E4BE26827071F2C842986EBCC5F7"
-                },
-                "properties": [
-                  {
-                    "id": "displayName",
-                    "value": "InjectiveNode2 (180177.32B)"
+                    "value": "InjectiveNode3 (5757.46B)"
                   }
                 ]
               }
@@ -58085,12 +58403,36 @@
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "3391E35B61004E03BEB88FA1DAB4444B913BD7BE"
+                  "options": "9D28A853DFED471CFCB7547CB277635B69CD6050"
                 },
                 "properties": [
                   {
                     "id": "displayName",
-                    "value": "InjectiveNode0 (190068.01B)"
+                    "value": "InjectiveNode6 (6000.00B)"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "5CF82288F808F790C997663FD32F641CBAA55E73"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "InjectiveNode4 (6000.00B)"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "6EE51F166591630B0A84CAD382A113FA4F24C611"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "InjectiveNode5 (6000.00B)"
                   }
                 ]
               },
@@ -58102,31 +58444,7 @@
                 "properties": [
                   {
                     "id": "displayName",
-                    "value": "InjectiveNode3 (190015.33B)"
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "39B51761D4BC8DF4D234FA2750114F2647EDEDE0"
-                },
-                "properties": [
-                  {
-                    "id": "displayName",
-                    "value": "InjectiveNode1 (180356.68B)"
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "36FF1CB8B136E4BE26827071F2C842986EBCC5F7"
-                },
-                "properties": [
-                  {
-                    "id": "displayName",
-                    "value": "InjectiveNode2 (180177.32B)"
+                    "value": "InjectiveNode3 (5757.46B)"
                   }
                 ]
               },
@@ -58622,12 +58940,36 @@
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "3391E35B61004E03BEB88FA1DAB4444B913BD7BE"
+                  "options": "9D28A853DFED471CFCB7547CB277635B69CD6050"
                 },
                 "properties": [
                   {
                     "id": "displayName",
-                    "value": "InjectiveNode0 (190068.01B)"
+                    "value": "InjectiveNode6 (6000.00B)"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "5CF82288F808F790C997663FD32F641CBAA55E73"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "InjectiveNode4 (6000.00B)"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "6EE51F166591630B0A84CAD382A113FA4F24C611"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "InjectiveNode5 (6000.00B)"
                   }
                 ]
               },
@@ -58639,31 +58981,7 @@
                 "properties": [
                   {
                     "id": "displayName",
-                    "value": "InjectiveNode3 (190015.33B)"
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "39B51761D4BC8DF4D234FA2750114F2647EDEDE0"
-                },
-                "properties": [
-                  {
-                    "id": "displayName",
-                    "value": "InjectiveNode1 (180356.68B)"
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "36FF1CB8B136E4BE26827071F2C842986EBCC5F7"
-                },
-                "properties": [
-                  {
-                    "id": "displayName",
-                    "value": "InjectiveNode2 (180177.32B)"
+                    "value": "InjectiveNode3 (5757.46B)"
                   }
                 ]
               }
@@ -59173,12 +59491,36 @@
               {
                 "matcher": {
                   "id": "byName",
-                  "options": "3391E35B61004E03BEB88FA1DAB4444B913BD7BE"
+                  "options": "9D28A853DFED471CFCB7547CB277635B69CD6050"
                 },
                 "properties": [
                   {
                     "id": "displayName",
-                    "value": "InjectiveNode0 (190068.01B)"
+                    "value": "InjectiveNode6 (6000.00B)"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "5CF82288F808F790C997663FD32F641CBAA55E73"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "InjectiveNode4 (6000.00B)"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "6EE51F166591630B0A84CAD382A113FA4F24C611"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "InjectiveNode5 (6000.00B)"
                   }
                 ]
               },
@@ -59190,31 +59532,7 @@
                 "properties": [
                   {
                     "id": "displayName",
-                    "value": "InjectiveNode3 (190015.33B)"
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "39B51761D4BC8DF4D234FA2750114F2647EDEDE0"
-                },
-                "properties": [
-                  {
-                    "id": "displayName",
-                    "value": "InjectiveNode1 (180356.68B)"
-                  }
-                ]
-              },
-              {
-                "matcher": {
-                  "id": "byName",
-                  "options": "36FF1CB8B136E4BE26827071F2C842986EBCC5F7"
-                },
-                "properties": [
-                  {
-                    "id": "displayName",
-                    "value": "InjectiveNode2 (180177.32B)"
+                    "value": "InjectiveNode3 (5757.46B)"
                   }
                 ]
               }
@@ -59956,26 +60274,26 @@
         "options": [
           {
             "selected": false,
-            "text": "InjectiveNode0 (190068.01B)",
-            "value": "3391E35B61004E03BEB88FA1DAB4444B913BD7BE"
+            "text": "InjectiveNode6 (6000.00B)",
+            "value": "9D28A853DFED471CFCB7547CB277635B69CD6050"
           },
           {
             "selected": false,
-            "text": "InjectiveNode3 (190015.33B)",
+            "text": "InjectiveNode4 (6000.00B)",
+            "value": "5CF82288F808F790C997663FD32F641CBAA55E73"
+          },
+          {
+            "selected": false,
+            "text": "InjectiveNode5 (6000.00B)",
+            "value": "6EE51F166591630B0A84CAD382A113FA4F24C611"
+          },
+          {
+            "selected": false,
+            "text": "InjectiveNode3 (5757.46B)",
             "value": "CBC72D2784292744BB653558ED14C4E33D614B67"
-          },
-          {
-            "selected": false,
-            "text": "InjectiveNode1 (180356.68B)",
-            "value": "39B51761D4BC8DF4D234FA2750114F2647EDEDE0"
-          },
-          {
-            "selected": false,
-            "text": "InjectiveNode2 (180177.32B)",
-            "value": "36FF1CB8B136E4BE26827071F2C842986EBCC5F7"
           }
         ],
-        "query": "InjectiveNode0 (190068.01B) : 3391E35B61004E03BEB88FA1DAB4444B913BD7BE, InjectiveNode3 (190015.33B) : CBC72D2784292744BB653558ED14C4E33D614B67, InjectiveNode1 (180356.68B) : 39B51761D4BC8DF4D234FA2750114F2647EDEDE0, InjectiveNode2 (180177.32B) : 36FF1CB8B136E4BE26827071F2C842986EBCC5F7",
+        "query": "InjectiveNode6 (6000.00B) : 9D28A853DFED471CFCB7547CB277635B69CD6050, InjectiveNode4 (6000.00B) : 5CF82288F808F790C997663FD32F641CBAA55E73, InjectiveNode5 (6000.00B) : 6EE51F166591630B0A84CAD382A113FA4F24C611, InjectiveNode3 (5757.46B) : CBC72D2784292744BB653558ED14C4E33D614B67",
         "type": "custom"
       },
       {
@@ -59995,26 +60313,26 @@
         "options": [
           {
             "selected": false,
-            "text": "InjectiveNode0 (190068.01B)",
-            "value": "3391E35B61004E03BEB88FA1DAB4444B913BD7BE"
+            "text": "InjectiveNode6 (6000.00B)",
+            "value": "9D28A853DFED471CFCB7547CB277635B69CD6050"
           },
           {
             "selected": false,
-            "text": "InjectiveNode3 (190015.33B)",
+            "text": "InjectiveNode4 (6000.00B)",
+            "value": "5CF82288F808F790C997663FD32F641CBAA55E73"
+          },
+          {
+            "selected": false,
+            "text": "InjectiveNode5 (6000.00B)",
+            "value": "6EE51F166591630B0A84CAD382A113FA4F24C611"
+          },
+          {
+            "selected": false,
+            "text": "InjectiveNode3 (5757.46B)",
             "value": "CBC72D2784292744BB653558ED14C4E33D614B67"
-          },
-          {
-            "selected": false,
-            "text": "InjectiveNode1 (180356.68B)",
-            "value": "39B51761D4BC8DF4D234FA2750114F2647EDEDE0"
-          },
-          {
-            "selected": false,
-            "text": "InjectiveNode2 (180177.32B)",
-            "value": "36FF1CB8B136E4BE26827071F2C842986EBCC5F7"
           }
         ],
-        "query": "InjectiveNode0 (190068.01B) : 3391E35B61004E03BEB88FA1DAB4444B913BD7BE, InjectiveNode3 (190015.33B) : CBC72D2784292744BB653558ED14C4E33D614B67, InjectiveNode1 (180356.68B) : 39B51761D4BC8DF4D234FA2750114F2647EDEDE0, InjectiveNode2 (180177.32B) : 36FF1CB8B136E4BE26827071F2C842986EBCC5F7",
+        "query": "InjectiveNode6 (6000.00B) : 9D28A853DFED471CFCB7547CB277635B69CD6050, InjectiveNode4 (6000.00B) : 5CF82288F808F790C997663FD32F641CBAA55E73, InjectiveNode5 (6000.00B) : 6EE51F166591630B0A84CAD382A113FA4F24C611, InjectiveNode3 (5757.46B) : CBC72D2784292744BB653558ED14C4E33D614B67",
         "type": "custom"
       }
     ]

@@ -1508,7 +1508,7 @@
         "type": "influxdb",
         "uid": "cedgggmypa39cb"
       },
-      "description": "Sum all missed rounds and group by block proposer. \nShows that the biggest contributor to potential round issues is the block contents that can't be processed in time, no matter which proposer it was.",
+      "description": "Signed difference (ms) between each validator's precommit timestamp and the stake-weighted commit median. Negative = clock behind network; positive = clock ahead or slow signing. Dashed thresholds mark CometBFT PBTS default Precision (±505ms).",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1516,16 +1516,16 @@
           },
           "custom": {
             "axisBorderShow": false,
-            "axisCenteredZero": false,
+            "axisCenteredZero": true,
             "axisColorMode": "text",
             "axisLabel": "",
             "axisPlacement": "auto",
-            "axisSoftMax": 3,
-            "axisSoftMin": -3,
+            "axisSoftMax": 550,
+            "axisSoftMin": -550,
             "barAlignment": 0,
             "barWidthFactor": 0.6,
-            "drawStyle": "bars",
-            "fillOpacity": 52,
+            "drawStyle": "line",
+            "fillOpacity": 10,
             "gradientMode": "none",
             "hideFrom": {
               "legend": false,
@@ -1537,12 +1537,12 @@
             "lineStyle": {
               "fill": "solid"
             },
-            "lineWidth": 0,
+            "lineWidth": 1,
             "pointSize": 1,
             "scaleDistribution": {
               "type": "linear"
             },
-            "showPoints": "auto",
+            "showPoints": "never",
             "spanNulls": false,
             "stacking": {
               "group": "A",
@@ -1552,17 +1552,34 @@
               "mode": "dashed"
             }
           },
+          "decimals": 1,
           "mappings": [],
           "thresholds": {
             "mode": "absolute",
             "steps": [
               {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": -505
+              },
+              {
                 "color": "green",
-                "value": 0
+                "value": -250
+              },
+              {
+                "color": "yellow",
+                "value": 250
+              },
+              {
+                "color": "red",
+                "value": 505
               }
             ]
           },
-          "unit": "short"
+          "unit": "ms"
         },
         "overrides": [
           {{ template "validator_overrides" . }}
@@ -1578,16 +1595,15 @@
       "options": {
         "legend": {
           "calcs": [
+            "mean",
             "min",
             "max",
-            "mean",
-            "sum",
-            "diff"
+            "lastNotNull"
           ],
           "displayMode": "table",
           "placement": "bottom",
           "showLegend": true,
-          "sortBy": "Total",
+          "sortBy": "Mean",
           "sortDesc": true
         },
         "tooltip": {
@@ -1634,7 +1650,7 @@
             [
               {
                 "params": [
-                  "std_dev_distance"
+                  "median_offset"
                 ],
                 "type": "field"
               },
@@ -1665,7 +1681,7 @@
           ]
         }
       ],
-      "title": "StdDev Distance per Validator Sig Timestamp",
+      "title": "Validator Clock Offset vs Commit Median (ms)",
       "type": "timeseries"
     },
     {
